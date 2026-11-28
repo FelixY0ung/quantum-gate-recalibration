@@ -1,0 +1,269 @@
+{
+  "status": "constructed_finite_count_mechanism_study_not_CCZ",
+  "fixed_seed": 20861021,
+  "trials_per_cell": 512,
+  "independent_count_draws": 10240,
+  "known_model": {
+    "eta": 0.95,
+    "radius": 0.2,
+    "candidate_cap": 0.04,
+    "delta": 0.05
+  },
+  "states_for_generation_and_scoring": {
+    "positive_axis": [
+      0.0,
+      0.0,
+      0.1
+    ],
+    "positive_off_axis": [
+      0.08,
+      0.06,
+      0.1
+    ],
+    "zero_drift": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "negative_axis": [
+      0.0,
+      0.0,
+      -0.1
+    ]
+  },
+  "summary": {
+    "positive_axis": {
+      "512": {
+        "trials": 512,
+        "accepted": 68,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.00011998008757464438,
+        "mean_certified_gain_all_tasks": 3.157774363496467e-05,
+        "mean_s_all_tasks": 0.002991991803829296,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "1024": {
+        "trials": 512,
+        "accepted": 213,
+        "coverage_failures": 3,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.00035831593764524774,
+        "mean_certified_gain_all_tasks": 8.505828778532024e-05,
+        "mean_s_all_tasks": 0.00888753892272742,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "2048": {
+        "trials": 512,
+        "accepted": 410,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0007909756548143011,
+        "mean_certified_gain_all_tasks": 0.0001804210135244016,
+        "mean_s_all_tasks": 0.019775410104748307,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "4096": {
+        "trials": 512,
+        "accepted": 505,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0012272808555004835,
+        "mean_certified_gain_all_tasks": 0.0003533513628646046,
+        "mean_s_all_tasks": 0.031393275646459926,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "10000": {
+        "trials": 512,
+        "accepted": 512,
+        "coverage_failures": 1,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0015021403202013755,
+        "mean_certified_gain_all_tasks": 0.0006199575816119926,
+        "mean_s_all_tasks": 0.03946830553168092,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      }
+    },
+    "positive_off_axis": {
+      "512": {
+        "trials": 512,
+        "accepted": 82,
+        "coverage_failures": 7,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.00014699041187723913,
+        "mean_certified_gain_all_tasks": 4.458314635118108e-05,
+        "mean_s_all_tasks": 0.003783406755096556,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "1024": {
+        "trials": 512,
+        "accepted": 190,
+        "coverage_failures": 4,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0002944700779237858,
+        "mean_certified_gain_all_tasks": 7.701745667675687e-05,
+        "mean_s_all_tasks": 0.007552045589395942,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "2048": {
+        "trials": 512,
+        "accepted": 412,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0007166366592224148,
+        "mean_certified_gain_all_tasks": 0.00017148843717910007,
+        "mean_s_all_tasks": 0.01837083502716878,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "4096": {
+        "trials": 512,
+        "accepted": 502,
+        "coverage_failures": 4,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0011882844406952324,
+        "mean_certified_gain_all_tasks": 0.00034884656338800675,
+        "mean_s_all_tasks": 0.031365359786997116,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "10000": {
+        "trials": 512,
+        "accepted": 512,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0014563132608219388,
+        "mean_certified_gain_all_tasks": 0.0006233482212946728,
+        "mean_s_all_tasks": 0.03956409588669789,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      }
+    },
+    "zero_drift": {
+      "512": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "1024": {
+        "trials": 512,
+        "accepted": 1,
+        "coverage_failures": 8,
+        "harmful_executions": 1,
+        "mean_gain_all_tasks": -5.810211221845272e-08,
+        "mean_certified_gain_all_tasks": 5.752769739795324e-08,
+        "mean_s_all_tasks": 2.185905785582872e-05,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "2048": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 3,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "4096": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 6,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "10000": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 4,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      }
+    },
+    "negative_axis": {
+      "512": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 5,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "1024": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 4,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "2048": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 2,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "4096": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 10,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      },
+      "10000": {
+        "trials": 512,
+        "accepted": 0,
+        "coverage_failures": 4,
+        "harmful_executions": 0,
+        "mean_gain_all_tasks": 0.0,
+        "mean_certified_gain_all_tasks": 0.0,
+        "mean_s_all_tasks": 0.0,
+        "prior_only_accepted": 0,
+        "prior_only_gain": 0.0
+      }
+    }
+  },
+  "closed_formula_max_score_error_against_scalar_minimizer": 1.0842021724855044e-19,
+  "original_proxy_violations": 0,
+  "safety_on_coverage_event_violations": 0,
+  "selection_uses_truth": false,
+  "performance_is_not_a_new_CCZ_confirmation": true
+}

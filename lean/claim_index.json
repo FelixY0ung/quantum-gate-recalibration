@@ -1,0 +1,712 @@
+[
+  {
+    "group": "G01",
+    "topic": "Equivalence of first-order diagnostic sufficiency conditions",
+    "r17_anchor": "eq:AB",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.same_diagnostic_iff_kernel",
+      "PRA.factorization_iff_kernel"
+    ]
+  },
+  {
+    "group": "G02",
+    "topic": "Moore–Penrose projection onto the diagnostic kernel",
+    "r17_anchor": "eq:AB",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.penrose_kernel_projection",
+      "PRA.hidden_diameter_penrose"
+    ]
+  },
+  {
+    "group": "G03",
+    "topic": "Diameter of equal-diagnostic gate responses",
+    "r17_anchor": "eq:diameter",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.hidden_diameter",
+      "PRA.hidden_diameter_penrose",
+      "PRA.maximum_hidden_endpoint_variation"
+    ]
+  },
+  {
+    "group": "G04",
+    "topic": "Nonlinear hidden-direction witness and Taylor orders",
+    "r17_anchor": "eq:witness-expansion",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.local_c2_linear_remainder",
+      "PRA.local_c2_squared_norm_remainder",
+      "PRA.finite_dimensional_norm_attainer",
+      "PRA.nonlinear_hidden_witness",
+      "PRA.maximum_hidden_endpoint_variation",
+      "PRA.orthonormal_basis_coordinate_norm"
+    ]
+  },
+  {
+    "group": "G05",
+    "topic": "Bounds for gate ambiguity at finite diagnostic resolution",
+    "r17_anchor": "eq:finite-resolution-bounds",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.finite_ambiguity_penrose_bounds",
+      "PRA.zero_separation_ambiguity",
+      "PRA.finite_ambiguity_maximum_exists"
+    ]
+  },
+  {
+    "group": "G06",
+    "topic": "Gaussian two-point minimax lower bound",
+    "r17_anchor": "eq:finite-gate-risk-lower-bound",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.gaussian_direction_decomposition",
+      "PRA.gaussian_direction_model",
+      "PRA.gaussian_direction_residual_common",
+      "PRA.two_point_kernel_maximum_risk",
+      "PRA.gaussian_covariance_kernel_risk",
+      "PRA.finite_gaussian_worst_risk_lower_bound",
+      "PRA.averaged_gaussian_worst_risk_lower_bound",
+      "PRA.covariance_root_whitens",
+      "PRA.canonical_finite_diagnostic_risk",
+      "PRA.finite_diagnostic_control_risk",
+      "PRA.diagnostic_observation_gaussian",
+      "PRA.deterministic_control_risk",
+      "PRA.finite_diagnostic_model_control_risk"
+    ]
+  },
+  {
+    "group": "G07",
+    "topic": "Analytic CCZ open-channel witness",
+    "r17_anchor": "eq:ccz-open-blind-loss",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.unitary_channel_choi",
+      "PRA.unitary_choi_overlap",
+      "PRA.ccz_error_exponential",
+      "PRA.ccz_dephased_target_loss",
+      "PRA.ccz_supplemental_born_probability",
+      "PRA.ccz_repeated_diagnosis_blind",
+      "PRA.opposite_drift_harmed",
+      "PRA.supplemental_probability_derivative"
+    ]
+  },
+  {
+    "group": "G08",
+    "topic": "Gate-response bound under restricted diagnostics",
+    "r17_anchor": "eq:os-restricted-target-bound",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.restricted_min_gain_le",
+      "PRA.restricted_diagnostic_bound"
+    ]
+  },
+  {
+    "group": "G09",
+    "topic": "Normalized Choi coordinates and dimension",
+    "r17_anchor": "eq:AB",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.hermitian_real_dimension",
+      "PRA.hermitian_partial_trace_surjective",
+      "PRA.choi_tangent_real_dimension",
+      "PRA.choi_tangent_image_dimension",
+      "PRA.choi_coordinate_trace_formula",
+      "PRA.choi_coordinates_frobenius_norm"
+    ]
+  },
+  {
+    "group": "G10",
+    "topic": "Centered Lipschitz bound for target loss",
+    "r17_anchor": "eq:os-restricted-target-bound",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.matrix_hilbert_inner",
+      "PRA.pure_matrix_frobenius_norm_one",
+      "PRA.centered_choi_trace_bound",
+      "PRA.centered_choi_loss_difference"
+    ]
+  },
+  {
+    "group": "G11",
+    "topic": "Pure-target loss, distance and purity identities",
+    "r17_anchor": "eq:os-target-loss",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.choi_pure_target_loss_identity",
+      "PRA.matrix_rank_one_projector",
+      "PRA.pure_rank_one_choi_loss",
+      "PRA.unitary_channel_choi"
+    ]
+  },
+  {
+    "group": "G12",
+    "topic": "Unitary tangent metric and normalized Choi Gram matrix",
+    "r17_anchor": "eq:os-restricted-target-bound",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.log_chart_choi_jacobian_metric",
+      "PRA.log_chart_choi_gram",
+      "PRA.orthonormal_basis_coordinate_norm",
+      "PRA.gram_scale_of_squared_norm"
+    ]
+  },
+  {
+    "group": "G13",
+    "topic": "Uncontrollable linear residual",
+    "r17_anchor": "eq:repair-control-floor",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.orthogonal_control_floor",
+      "PRA.orthogonal_control_floor_le"
+    ]
+  },
+  {
+    "group": "G14",
+    "topic": "Minimum dimension of supplemental information",
+    "r17_anchor": "eq:minimum-completion",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.supplemental_dimension_lower_bound",
+      "PRA.ideal_completion_attainable"
+    ]
+  },
+  {
+    "group": "G15",
+    "topic": "Preservation of the hidden response under SVD reduction",
+    "r17_anchor": "eq:minimum-completion",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.truncated_factor_response",
+      "PRA.truncated_factor_rank"
+    ]
+  },
+  {
+    "group": "G16",
+    "topic": "Finite-library condition and equivalent stacked-rank test",
+    "r17_anchor": "eq:mc-finite-menu",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.finite_menu_rank_iff"
+    ]
+  },
+  {
+    "group": "G17",
+    "topic": "Aliasing with an unobserved nuisance coordinate",
+    "r17_anchor": "eq:mc-finite-menu",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.nuisance_aliasing"
+    ]
+  },
+  {
+    "group": "G18",
+    "topic": "Gaussian covariance and gate-weighted design risk",
+    "r17_anchor": "eq:aopt",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.gaussian_posterior_information",
+      "PRA.posterior_gate_weighted_risk",
+      "PRA.gaussian_gate_variance",
+      "PRA.covariance_information_update"
+    ]
+  },
+  {
+    "group": "G19",
+    "topic": "Variance reduction from a candidate measurement",
+    "r17_anchor": "sec:mc-measurement-value",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.candidate_measurement_posterior_and_value",
+      "PRA.scalar_measurement_covariance_action",
+      "PRA.scalar_measurement_loss_variance_decrease",
+      "PRA.gaussian_loss_difference_law"
+    ]
+  },
+  {
+    "group": "G20",
+    "topic": "Joint Gaussian posterior mean and covariance",
+    "r17_anchor": "eq:joint-estimator",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.gaussian_observation_joint",
+      "PRA.gaussian_regression_residual_joint",
+      "PRA.conditional_shift_of_independence",
+      "PRA.gaussian_posterior_regression",
+      "PRA.regression_gain_information",
+      "PRA.gaussian_posterior_information",
+      "PRA.gaussian_posterior_general"
+    ]
+  },
+  {
+    "group": "G21",
+    "topic": "Gaussian quadratic risk after correction",
+    "r17_anchor": "eq:posterior-risk-distribution",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.gaussian_law_moments",
+      "PRA.gaussian_coordinate_cross_moment",
+      "PRA.gaussian_shifted_cross_moment",
+      "PRA.gaussian_quadratic_risk"
+    ]
+  },
+  {
+    "group": "G22",
+    "topic": "Change of a general quadratic loss",
+    "r17_anchor": "eq:posterior-risk-distribution",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.quadratic_loss_change_operator"
+    ]
+  },
+  {
+    "group": "G23",
+    "topic": "Distribution of surrogate loss change under the working posterior",
+    "r17_anchor": "eq:posterior-risk-distribution",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.gaussian_affine_projection_law",
+      "PRA.gaussian_loss_difference_law",
+      "PRA.gaussian_quantile_harm_bound"
+    ]
+  },
+  {
+    "group": "G24",
+    "topic": "Linear repairability in the noiseless, unsaturated model",
+    "r17_anchor": "eq:local-repairability",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.linear_repairability_iff"
+    ]
+  },
+  {
+    "group": "G25",
+    "topic": "Mixed derivatives and the paired-loss remainder",
+    "r17_anchor": "eq:mc-paired-expansion",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.hermitian_trace_norm_spectral",
+      "PRA.positive_trace_preserving_contraction",
+      "PRA.completely_positive_amplified_contraction",
+      "PRA.matrix_trace_norm_mul_left",
+      "PRA.matrix_trace_norm_mul_right",
+      "PRA.matrix_trace_norm_complex_smul_bound",
+      "PRA.matrix_trace_norm_conjTranspose",
+      "PRA.hermitian_dilation_operator_norm",
+      "PRA.hermitian_dilation_trace_norm",
+      "PRA.two_positive_trace_preserving_complex_contraction",
+      "PRA.amplification_associativity",
+      "PRA.channel_cp_complex_trace_contraction",
+      "PRA.channel_cp_amplified_norm_le",
+      "PRA.channel_cp_diamond_bounded",
+      "PRA.channel_cp_diamond_norm_eq_one",
+      "PRA.hamiltonian_lift_norm_le",
+      "PRA.hamiltonian_amplified_trace_norm_bound",
+      "PRA.hamiltonian_diamond_bounded",
+      "PRA.hamiltonian_diamond_norm_bound",
+      "PRA.full_diamond_action_bound",
+      "PRA.diamond_composition_norm_le",
+      "PRA.full_insertion_chain_budget",
+      "PRA.full_insertion_chain_action_bound",
+      "PRA.piecewise_duhamel_identity",
+      "PRA.mixed_budget_no_factorial",
+      "PRA.affine_resolvent_hasFPowerSeries",
+      "PRA.affine_fixed_point_hasFPowerSeriesAt",
+      "PRA.affine_fixed_point_iteratedFDeriv",
+      "PRA.affine_evolution_series_apply",
+      "PRA.affine_evolution_series_norm_bound",
+      "PRA.affine_evolution_radius_positive",
+      "PRA.affine_evolution_series_radius",
+      "PRA.affine_fixed_point_resolvent",
+      "PRA.affine_fixed_point_analyticAt",
+      "PRA.amplified_trace_map_mul",
+      "PRA.amplified_trace_map_norm",
+      "PRA.amplified_trace_map_channel_bound",
+      "PRA.singleton_compression_trace",
+      "PRA.channel_cp_positive",
+      "PRA.unamplified_normalized_state_trace_bound",
+      "PRA.channel_born_iterated_derivative_half",
+      "PRA.normalized_choi_cptp_psd",
+      "PRA.normalized_choi_tp_trace",
+      "PRA.normalized_choi_iterated_derivative",
+      "PRA.normalized_choi_iterated_derivative_trace_bound",
+      "PRA.channel_effect_iterated_derivative_half",
+      "PRA.cumulative_budget_zero",
+      "PRA.cumulative_budget_continuousOn",
+      "PRA.cumulative_budget_nonneg",
+      "PRA.cumulative_budget_hasDerivAt",
+      "PRA.cumulative_budget_smul",
+      "PRA.continuousAt_cutoff_integral",
+      "PRA.continuous_cutoff_integral",
+      "PRA.trace_image_operator_add",
+      "PRA.trace_image_operator_smul",
+      "PRA.amplification_add",
+      "PRA.amplification_smul",
+      "PRA.amplified_trace_norm_add_le",
+      "PRA.amplified_trace_norm_smul_le",
+      "PRA.amplified_trace_norm_smul",
+      "PRA.diamond_add_bounded",
+      "PRA.diamond_add_norm_le",
+      "PRA.diamond_smul_bounded",
+      "PRA.diamond_smul_norm",
+      "PRA.quantum_directional_budget_smul",
+      "PRA.quantum_directional_budget_nonnegative_scale",
+      "PRA.quantum_directional_budget_nonneg",
+      "PRA.duhamel_integral_uniform_bound",
+      "PRA.variation_family_lipschitz",
+      "PRA.duhamel_endpoint_hasFDerivAt",
+      "PRA.piecewise_affine_variation",
+      "PRA.piecewise_evolution_parameter_derivative",
+      "PRA.duhamel_response_kernel_apply",
+      "PRA.duhamel_response_integrable_apply",
+      "PRA.duhamel_response_apply",
+      "PRA.duhamel_endpoint_computed_response",
+      "PRA.hamiltonian_diamond_norm_integrable",
+      "PRA.hamiltonian_diamond_norm_continuousAt",
+      "PRA.hamiltonian_direction_add",
+      "PRA.hamiltonian_direction_real_smul",
+      "PRA.hamiltonian_diamond_norm_zero",
+      "PRA.hamiltonian_diamond_norm_sub_le",
+      "PRA.hamiltonian_diamond_norm_difference",
+      "PRA.hamiltonian_diamond_norm_lipschitz",
+      "PRA.hamiltonian_family_generator_integrable",
+      "PRA.hamiltonian_family_generator_bounded",
+      "PRA.hamiltonian_family_budget_integrable",
+      "PRA.hamiltonian_family_budget_continuousAt",
+      "PRA.iterated_derivative_const_sub",
+      "PRA.channel_target_loss_iterated_derivative_half",
+      "PRA.iterated_fderiv_eventually_eq",
+      "PRA.matrix_iterated_derivative_hermitian",
+      "PRA.matrix_iterated_derivative_traceless",
+      "PRA.matrix_iterated_derivative_effect_half",
+      "PRA.effect_expectation_iterated_derivative_half",
+      "PRA.matrix_psd_nonnegative_real_smul",
+      "PRA.normalized_bell_input_entry",
+      "PRA.normalized_bell_input_psd",
+      "PRA.normalized_bell_input_trace",
+      "PRA.normalized_choi_is_bell_amplification",
+      "PRA.normalized_choi_trace_norm_bound",
+      "PRA.product_budget_integrand_integrable",
+      "PRA.piecewise_product_budget_identity",
+      "PRA.piecewise_hamiltonian_choi_effect_budget",
+      "PRA.piecewise_evolution_iteratedFDeriv",
+      "PRA.piecewise_hamiltonian_target_loss_budget",
+      "PRA.piecewise_hamiltonian_born_budget",
+      "PRA.piecewise_hamiltonian_quantum_derivative_budget",
+      "PRA.quantum_volterra_iterated_derivative_budget",
+      "PRA.quantum_symmetric_volterra_budget",
+      "PRA.evolution_time_cutoff_measure",
+      "PRA.volterra_raw_interval",
+      "PRA.volterra_kernel_inside_interval",
+      "PRA.volterra_evolution_analyticAt",
+      "PRA.volterra_endpoint_analyticAt",
+      "PRA.ordered_volterra_path_cons",
+      "PRA.ordered_volterra_path_eq_prod",
+      "PRA.volterra_path_fixed_point",
+      "PRA.volterra_path_hasFPowerSeriesAt",
+      "PRA.volterra_endpoint_iteratedFDeriv",
+      "PRA.volterra_kernel_bound",
+      "PRA.volterra_kernel_measurable",
+      "PRA.volterra_kernel_integrable",
+      "PRA.volterra_raw_continuous",
+      "PRA.volterra_raw_bound",
+      "PRA.mapped_volterra_generator_integrable",
+      "PRA.ordered_volterra_naturality",
+      "PRA.symmetric_volterra_naturality",
+      "PRA.volterra_raw_add",
+      "PRA.volterra_raw_smul",
+      "PRA.volterra_operator_apply",
+      "PRA.volterra_operator_norm_bound",
+      "PRA.volterra_raw_generator_add",
+      "PRA.volterra_raw_generator_smul",
+      "PRA.volterra_parameter_map_apply",
+      "PRA.volterra_kernel_interval_integrable",
+      "PRA.piecewise_model_volterra_equation",
+      "PRA.volterra_operator_pointwise_bound",
+      "PRA.symmetric_volterra_sharp_budget",
+      "PRA.volterra_endpoint_shifted_hasFPowerSeriesAt",
+      "PRA.volterra_endpoint_shifted_iteratedFDeriv",
+      "PRA.remaining_direction_index_injective",
+      "PRA.remaining_direction_index_ne",
+      "PRA.prod_remaining_directions",
+      "PRA.symmetric_volterra_zero",
+      "PRA.symmetric_volterra_succ",
+      "PRA.constructed_evolution_unique",
+      "PRA.FixedHamiltonianPulse.path_unique",
+      "PRA.finite_hamiltonian_directions_apply",
+      "PRA.finite_hamiltonian_directions_hermitian",
+      "PRA.finite_hamiltonian_assembly_integrable",
+      "PRA.FixedHamiltonianPulse.path_quantum_derivative_budget",
+      "PRA.ordered_volterra_amplified_hermitian",
+      "PRA.ordered_volterra_amplified_traceless",
+      "PRA.FixedHamiltonianPulse.path_amplified_nonzero_derivative_geometry",
+      "PRA.FixedHamiltonianPulse.target_loss_budget_from_insertions",
+      "PRA.FixedHamiltonianPulse.target_loss_fourth_mixed_budget",
+      "PRA.FixedHamiltonianPulse.target_loss_paired_remainder",
+      "PRA.scalar_second_integral_identity",
+      "PRA.paired_second_integral_remainder"
+    ]
+  },
+  {
+    "group": "G26",
+    "topic": "Taylor expansion and remainder for the full Born probability",
+    "r17_anchor": "eq:mc-born-expansion",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.iterated_deriv_single_jet",
+      "PRA.probability_analytic_remainder",
+      "PRA.observation_bound_from_derivative_budgets",
+      "PRA.channel_cp_positive",
+      "PRA.unamplified_normalized_state_trace_bound",
+      "PRA.channel_born_iterated_derivative_half",
+      "PRA.piecewise_hamiltonian_born_budget",
+      "PRA.FixedHamiltonianPulse.born_probability_budget_from_insertions",
+      "PRA.FixedHamiltonianPulse.born_probability_contDiffAt",
+      "PRA.FixedHamiltonianPulse.born_probability_third_budget",
+      "PRA.FixedHamiltonianPulse.born_probability_remainder"
+    ]
+  },
+  {
+    "group": "G27",
+    "topic": "Widening observation intervals by the remainder allowance",
+    "r17_anchor": "eq:mc-born-expansion",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.expanded_interval",
+      "PRA.expanded_interval_midrad"
+    ]
+  },
+  {
+    "group": "G28",
+    "topic": "Quadratic support on a ball and interval support",
+    "r17_anchor": "eq:mc-observation-bound",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.box_support_bound",
+      "PRA.exact_box_support",
+      "PRA.quadratic_pullback_evaluation",
+      "PRA.quadratic_support_bounded",
+      "PRA.quadratic_support_attained",
+      "PRA.trust_region_gap_identity",
+      "PRA.trust_region_certificate_maximizes",
+      "PRA.trust_region_exact_support",
+      "PRA.trust_quadratic_hasFDerivAt",
+      "PRA.trust_region_gradient_normal",
+      "PRA.trust_region_stationary_multiplier",
+      "PRA.trust_region_interior_curvature",
+      "PRA.trust_region_transversal_curvature",
+      "PRA.trust_region_boundary_curvature",
+      "PRA.trust_region_certificate_at_maximum",
+      "PRA.trust_region_optimality_iff_certificate",
+      "PRA.trust_region_certificate_exists",
+      "PRA.trust_region_support_exact"
+    ]
+  },
+  {
+    "group": "G29",
+    "topic": "Observation-constrained bound using weak duality",
+    "r17_anchor": "prop:mc-observation-bound",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.observation_constrained_quadratic_sup",
+      "PRA.observation_bound_from_derivative_budgets",
+      "PRA.quadratic_pullback_evaluation",
+      "PRA.piecewise_hamiltonian_quantum_derivative_budget",
+      "PRA.piecewise_hamiltonian_target_loss_budget",
+      "PRA.piecewise_hamiltonian_born_budget",
+      "PRA.observation_bound_from_fixed_pulses"
+    ]
+  },
+  {
+    "group": "G30",
+    "topic": "Joint event of deployment with a non-improving correction",
+    "r17_anchor": "eq:mc-joint-risk",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.joint_risk_bound",
+      "PRA.simultaneous_coverage_failure_bound",
+      "PRA.joint_risk_from_simultaneous_intervals"
+    ]
+  },
+  {
+    "group": "G31",
+    "topic": "Three-rotation loss and Born probability",
+    "r17_anchor": "eq:mc-rotation-model",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.rotateX_exponential",
+      "PRA.rotateY_exponential",
+      "PRA.rotateZ_exponential",
+      "PRA.three_rotation_normalized_trace",
+      "PRA.rotation_born_probability",
+      "PRA.unitary_choi_formula",
+      "PRA.depolarized_choi_formula",
+      "PRA.qubit_choi_target_fidelity",
+      "PRA.rotation_process_loss"
+    ]
+  },
+  {
+    "group": "G32",
+    "topic": "Gradient and Hessians in the three-rotation example",
+    "r17_anchor": "eq:mc-toy-derivatives",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.rotation_paired_loss_derivatives",
+      "PRA.rotation_probability_jet",
+      "PRA.line_first_derivative",
+      "PRA.line_second_derivative",
+      "PRA.rotation_paired_coefficients",
+      "PRA.rotation_probability_derivative_coefficients"
+    ]
+  },
+  {
+    "group": "G33",
+    "topic": "Sharp bound on the Hessian quadratic form",
+    "r17_anchor": "eq:mc-toy-derivatives",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.three_block_quadratic_upper",
+      "PRA.three_block_ball_upper",
+      "PRA.three_block_ball_attains",
+      "PRA.toy_curvature_signs"
+    ]
+  },
+  {
+    "group": "G34",
+    "topic": "Born probability remainder on the three-rotation ball",
+    "r17_anchor": "eq:mc-closed-constants",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.cosine_quadratic_remainder",
+      "PRA.sine_cubic_remainder",
+      "PRA.born_ball_remainder",
+      "PRA.cubic_ball_bound"
+    ]
+  },
+  {
+    "group": "G35",
+    "topic": "Assembly of the three-rotation closed bound",
+    "r17_anchor": "eq:mc-closed-bound",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.toy_constants_valid",
+      "PRA.toy_closed_bound_from_paired_remainder",
+      "PRA.rotation_paired_coefficients",
+      "PRA.rotation_process_loss",
+      "PRA.rotation_born_probability",
+      "PRA.rotation_loss_smooth_all",
+      "PRA.rotation_probability_smooth_all",
+      "PRA.rotation_loss_iterated_derivative_depolarizing_factor",
+      "PRA.three_pulse_budget_decomposition",
+      "PRA.three_pulse_budget_l1",
+      "PRA.three_pulse_z_budget_exact",
+      "PRA.three_pulse_ball_budget",
+      "PRA.affine_pauli_rotation_ode",
+      "PRA.affine_pauli_channel_ode",
+      "PRA.amplified_pauli_curve_ode",
+      "PRA.amplified_pauli_iterated_deriv_budget",
+      "PRA.amplified_three_rotation_curve_budget",
+      "PRA.three_rotation_channel_target_loss",
+      "PRA.rotation_loss_z_partial_identity",
+      "PRA.fourth_direction_partial_curve",
+      "PRA.toy_unit_z_fourth_bound",
+      "PRA.toy_actual_fourth_budget",
+      "PRA.toy_actual_paired_remainder",
+      "PRA.toy_closed_bound_from_actual_model"
+    ]
+  },
+  {
+    "group": "G36",
+    "topic": "Condition for nonzero repair and the clipped optimum",
+    "r17_anchor": "prop:mc-finite-step",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.nonzero_repair_and_proportion",
+      "PRA.zero_repair_minimizes_when_condition_fails",
+      "PRA.clipped_step_feasible",
+      "PRA.toy_nonzero_repair_condition"
+    ]
+  },
+  {
+    "group": "G37",
+    "topic": "Hoeffding coverage for binomial counts",
+    "r17_anchor": "sec:mc-finite-count",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.bernoulli_centered_mgf_bound",
+      "PRA.binomial_centered_mgf_exact",
+      "PRA.binomial_centered_subgaussian",
+      "PRA.binomial_two_sided_tail",
+      "PRA.binomial_hoeffding_coverage"
+    ]
+  },
+  {
+    "group": "G38",
+    "topic": "Sufficient shot budget for nonzero repair",
+    "r17_anchor": "eq:mc-shot-power",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.shot_power_margin",
+      "PRA.binomial_positive_margin_failure",
+      "PRA.binomial_nonzero_step_failure"
+    ]
+  },
+  {
+    "group": "G39",
+    "topic": "Near-threshold step and gain expansions",
+    "r17_anchor": "eq:mc-near-threshold",
+    "relation": "same labeled result",
+    "declarations": [
+      "PRA.threshold_local_inverse",
+      "PRA.local_c3_quadratic_remainder",
+      "PRA.threshold_gain_expansion",
+      "PRA.positive_stationary_root_unique",
+      "PRA.near_threshold_optimal_expansions"
+    ]
+  },
+  {
+    "group": "G40",
+    "topic": "Analytic finite-count example and the sufficient budget of 4,982",
+    "r17_anchor": "fig:count-mechanism",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.finite_count_full_decimal_interval",
+      "PRA.finite_count_tail_constant",
+      "PRA.finite_count_tail_decimal_upper",
+      "PRA.finite_count_sufficient_budget_4982",
+      "PRA.finite_count_axis_model_gain",
+      "PRA.finite_count_zero_model_damage"
+    ]
+  },
+  {
+    "group": "G41",
+    "topic": "Sequential Gaussian updates and Schur marginalization",
+    "r17_anchor": "eq:joint-estimator",
+    "relation": "related passage or derivation",
+    "declarations": [
+      "PRA.independent_gaussian_finite_sum",
+      "PRA.independent_gaussian_block_family",
+      "PRA.block_diagonal_posdef",
+      "PRA.block_diagonal_inverse",
+      "PRA.stacked_information_precision",
+      "PRA.stacked_information_vector",
+      "PRA.independent_batch_gaussian_posterior",
+      "PRA.fold_information_enumeration",
+      "PRA.sequential_covariance_update",
+      "PRA.sequential_information_update",
+      "PRA.sequential_batch_actual_posterior",
+      "PRA.gaussian_orthogonal_information",
+      "PRA.gaussian_orthogonal_schur_marginal",
+      "PRA.joint_gaussian_block_conditioning",
+      "PRA.gaussian_precision_block_conditional"
+    ]
+  },
+  {
+    "group": "G42",
+    "topic": "Simulation outcomes, resource counts and device records",
+    "r17_anchor": "sec:results",
+    "relation": "empirical",
+    "declarations": []
+  }
+]

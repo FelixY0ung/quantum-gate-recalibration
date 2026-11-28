@@ -1,0 +1,8 @@
+{
+  "nominal_ideal_target_loss": 0.006628365854161267,
+  "tasks": 400,
+  "initial_loss_below_nominal": 74,
+  "raw_harms": 82,
+  "raw_harms_initial_below_nominal": 62,
+  "scope": "descriptive reference comparison, not a causal attribution or new independent tasks"
+}

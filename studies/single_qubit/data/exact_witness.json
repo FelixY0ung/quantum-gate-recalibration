@@ -1,0 +1,50 @@
+{
+  "method": "Fraction, alternating sin/cos/exp, integer square roots",
+  "count_source": "First fixed-seed draw in finite_count_study.py; no scan",
+  "counts": {
+    "n": 10000,
+    "k": 5446,
+    "seed": 20261021
+  },
+  "checks": {
+    "confidence_failure_strictly_below_point05": true,
+    "candidate_satisfies_slope_acceptance_threshold": true,
+    "certificate_strictly_negative": true,
+    "score_decreasing_at_cap_so_cap_is_optimum": true,
+    "truth_inside_observation_interval": true,
+    "truth_actual_improvement_positive": true,
+    "zero_drift_is_harmed_by_this_step": true,
+    "prior_domain_full_dimensional": true,
+    "both_declared_toy_proxies_strictly_pass": true
+  },
+  "enclosures": {
+    "certificate_score": {
+      "lower": "-0.00049012139412802965678770621634334",
+      "upper": "-0.00049012139412802965678770621634333"
+    },
+    "actual_gain_at_declared_truth": {
+      "lower": "0.00151827796215973973974735720501017",
+      "upper": "0.00151827796215973973974735720501018"
+    },
+    "prior_zero_harm": {
+      "lower": "0.00037994933603547835057888988866103",
+      "upper": "0.00037994933603547835057888988866104"
+    },
+    "confidence_failure_upper_expression": {
+      "lower": "0.03968218948874057332188515471870832",
+      "upper": "0.03968218948874057332188515471870833"
+    },
+    "score_derivative_at_cap": {
+      "lower": "-0.00283848967137645392064512015757513",
+      "upper": "-0.00283848967137645392064512015757512"
+    },
+    "truth_lower_interval_slack": {
+      "lower": "0.01682087290724337234573674424504546",
+      "upper": "0.01682087290724337234573674424504547"
+    },
+    "truth_upper_interval_slack": {
+      "lower": "0.01117912709275662765426325575495453",
+      "upper": "0.01117912709275662765426325575495454"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "seed": 20261021,
+  "n": 10000,
+  "k": 5446,
+  "truth_for_generation_and_scoring_only": [
+    0.0,
+    0.0,
+    0.1
+  ],
+  "true_probability": 0.5474208729072434,
+  "epsilon": 0.014,
+  "hoeffding_failure_upper": 0.03968218948874056,
+  "theta_prior_radius": 0.2,
+  "eta": 0.95,
+  "candidate_cap": 0.04,
+  "s": 0.04,
+  "alpha": 1.0,
+  "working_upper": -0.0004901213941280287,
+  "actual_gain": 0.0015182779621597253,
+  "prior_zero_point_loss_increase": 0.0003799493360354784,
+  "prior_only_nonzero_acceptance_impossible": true,
+  "original_toy_proxies_pass": true,
+  "probability_remainder": 0.0008956685895029603,
+  "paired_remainder_slope": 0.0032908965343808674,
+  "quadratic_support_coefficient": 0.004750000000000001,
+  "intrinsic_threshold": 0.008936565123883827,
+  "sufficient_n_for_acceptance_on_coverage_event": 4981.465197744001
+}

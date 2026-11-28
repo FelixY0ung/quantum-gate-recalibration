@@ -1,0 +1,704 @@
+{
+  "scope": "numerical implementation repair only; original v1 records kept; primary Pro/GSC/Bayes unchanged; no tuning to favor Proposed",
+  "reason": "at9queries original schedule used8beforefinalists, leaving only baseline; reserve independent baseline+candidate before search",
+  "queries": "N5:onepair+twoholdouts;N6:addmean;N>=7:floor((N-5)/2)pairs+mean+threeholdouts;52paircap",
+  "parameters_unchanged": {
+    "perturbation": 0.006,
+    "gain": 0.08,
+    "SPSA_exponents": [
+      0.101,
+      0.602
+    ],
+    "physical_cap": 0.04,
+    "boundary_cap": 0.05,
+    "templates": "same four public depth2 product returns"
+  },
+  "jobs_expected": 2000,
+  "methods": [
+    "ORBIT_style",
+    "SVD_style"
+  ],
+  "sources": {
+    "papers\\PRA\\research\\constrained_full_experiments_20261022\\support\\repair_external_search.py": "c72759527a8c5e9011b02fdd6f0877cbe5d025e8a3bda07b903649fa6f45bd63",
+    "papers\\PRA\\research\\constrained_full_experiments_20261022\\support\\restricted_search_v2.py": "8d55761a17c33c5ae826a3945835d264de940b61f01b75f245feb934820e1a59",
+    "papers\\PRA\\research\\constrained_full_experiments_20261022\\support\\restricted.py": "f6aa2272141ca7209c4c782a16529db2037ff00f60e22e2d9116948b9482b65b",
+    "papers\\PRA\\research\\constrained_full_experiments_20261022\\support\\env.py": "53ec3a8e41e5665ab8d2ad7c86155ff7d21df687ede27374ef1f42acd228c66a",
+    "papers\\PRA\\theory\\full_experiment_open_migration_20261019\\support\\full_plant.py": "fdeda1de447575ca5b857f36ddbb1caf90c3dedc1fe5696edbcecedd5e579287",
+    "papers\\PRA\\theory\\full_experiment_open_migration_20261019\\support\\six\\common.py": "95de772207a5af432f2d77703e31d5e7e1a656c29eeb6626e02f94047b97b2f1"
+  },
+  "reuse": "only identical predecision queries, controls and RNG counts asserted; each canonical trajectory is fully charged, no free hardware reuse",
+  "schedule_checks": [
+    {
+      "limit": 5,
+      "pairs": 1,
+      "mean_query": false,
+      "finalists": 2,
+      "used": 5
+    },
+    {
+      "limit": 6,
+      "pairs": 1,
+      "mean_query": true,
+      "finalists": 2,
+      "used": 6
+    },
+    {
+      "limit": 7,
+      "pairs": 1,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 7
+    },
+    {
+      "limit": 8,
+      "pairs": 1,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 7
+    },
+    {
+      "limit": 9,
+      "pairs": 2,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 9
+    },
+    {
+      "limit": 10,
+      "pairs": 2,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 9
+    },
+    {
+      "limit": 11,
+      "pairs": 3,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 11
+    },
+    {
+      "limit": 12,
+      "pairs": 3,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 11
+    },
+    {
+      "limit": 13,
+      "pairs": 4,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 13
+    },
+    {
+      "limit": 14,
+      "pairs": 4,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 13
+    },
+    {
+      "limit": 15,
+      "pairs": 5,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 15
+    },
+    {
+      "limit": 16,
+      "pairs": 5,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 15
+    },
+    {
+      "limit": 17,
+      "pairs": 6,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 17
+    },
+    {
+      "limit": 18,
+      "pairs": 6,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 17
+    },
+    {
+      "limit": 19,
+      "pairs": 7,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 19
+    },
+    {
+      "limit": 20,
+      "pairs": 7,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 19
+    },
+    {
+      "limit": 21,
+      "pairs": 8,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 21
+    },
+    {
+      "limit": 22,
+      "pairs": 8,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 21
+    },
+    {
+      "limit": 23,
+      "pairs": 9,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 23
+    },
+    {
+      "limit": 24,
+      "pairs": 9,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 23
+    },
+    {
+      "limit": 25,
+      "pairs": 10,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 25
+    },
+    {
+      "limit": 26,
+      "pairs": 10,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 25
+    },
+    {
+      "limit": 27,
+      "pairs": 11,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 27
+    },
+    {
+      "limit": 28,
+      "pairs": 11,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 27
+    },
+    {
+      "limit": 29,
+      "pairs": 12,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 29
+    },
+    {
+      "limit": 30,
+      "pairs": 12,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 29
+    },
+    {
+      "limit": 31,
+      "pairs": 13,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 31
+    },
+    {
+      "limit": 32,
+      "pairs": 13,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 31
+    },
+    {
+      "limit": 33,
+      "pairs": 14,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 33
+    },
+    {
+      "limit": 34,
+      "pairs": 14,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 33
+    },
+    {
+      "limit": 35,
+      "pairs": 15,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 35
+    },
+    {
+      "limit": 36,
+      "pairs": 15,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 35
+    },
+    {
+      "limit": 37,
+      "pairs": 16,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 37
+    },
+    {
+      "limit": 38,
+      "pairs": 16,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 37
+    },
+    {
+      "limit": 39,
+      "pairs": 17,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 39
+    },
+    {
+      "limit": 40,
+      "pairs": 17,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 39
+    },
+    {
+      "limit": 41,
+      "pairs": 18,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 41
+    },
+    {
+      "limit": 42,
+      "pairs": 18,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 41
+    },
+    {
+      "limit": 43,
+      "pairs": 19,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 43
+    },
+    {
+      "limit": 44,
+      "pairs": 19,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 43
+    },
+    {
+      "limit": 45,
+      "pairs": 20,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 45
+    },
+    {
+      "limit": 46,
+      "pairs": 20,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 45
+    },
+    {
+      "limit": 47,
+      "pairs": 21,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 47
+    },
+    {
+      "limit": 48,
+      "pairs": 21,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 47
+    },
+    {
+      "limit": 49,
+      "pairs": 22,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 49
+    },
+    {
+      "limit": 50,
+      "pairs": 22,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 49
+    },
+    {
+      "limit": 51,
+      "pairs": 23,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 51
+    },
+    {
+      "limit": 52,
+      "pairs": 23,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 51
+    },
+    {
+      "limit": 53,
+      "pairs": 24,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 53
+    },
+    {
+      "limit": 54,
+      "pairs": 24,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 53
+    },
+    {
+      "limit": 55,
+      "pairs": 25,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 55
+    },
+    {
+      "limit": 56,
+      "pairs": 25,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 55
+    },
+    {
+      "limit": 57,
+      "pairs": 26,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 57
+    },
+    {
+      "limit": 58,
+      "pairs": 26,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 57
+    },
+    {
+      "limit": 59,
+      "pairs": 27,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 59
+    },
+    {
+      "limit": 60,
+      "pairs": 27,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 59
+    },
+    {
+      "limit": 61,
+      "pairs": 28,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 61
+    },
+    {
+      "limit": 62,
+      "pairs": 28,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 61
+    },
+    {
+      "limit": 63,
+      "pairs": 29,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 63
+    },
+    {
+      "limit": 64,
+      "pairs": 29,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 63
+    },
+    {
+      "limit": 65,
+      "pairs": 30,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 65
+    },
+    {
+      "limit": 66,
+      "pairs": 30,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 65
+    },
+    {
+      "limit": 67,
+      "pairs": 31,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 67
+    },
+    {
+      "limit": 68,
+      "pairs": 31,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 67
+    },
+    {
+      "limit": 69,
+      "pairs": 32,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 69
+    },
+    {
+      "limit": 70,
+      "pairs": 32,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 69
+    },
+    {
+      "limit": 71,
+      "pairs": 33,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 71
+    },
+    {
+      "limit": 72,
+      "pairs": 33,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 71
+    },
+    {
+      "limit": 73,
+      "pairs": 34,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 73
+    },
+    {
+      "limit": 74,
+      "pairs": 34,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 73
+    },
+    {
+      "limit": 75,
+      "pairs": 35,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 75
+    },
+    {
+      "limit": 76,
+      "pairs": 35,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 75
+    },
+    {
+      "limit": 77,
+      "pairs": 36,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 77
+    },
+    {
+      "limit": 78,
+      "pairs": 36,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 77
+    },
+    {
+      "limit": 79,
+      "pairs": 37,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 79
+    },
+    {
+      "limit": 80,
+      "pairs": 37,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 79
+    },
+    {
+      "limit": 81,
+      "pairs": 38,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 81
+    },
+    {
+      "limit": 82,
+      "pairs": 38,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 81
+    },
+    {
+      "limit": 83,
+      "pairs": 39,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 83
+    },
+    {
+      "limit": 84,
+      "pairs": 39,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 83
+    },
+    {
+      "limit": 85,
+      "pairs": 40,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 85
+    },
+    {
+      "limit": 86,
+      "pairs": 40,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 85
+    },
+    {
+      "limit": 87,
+      "pairs": 41,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 87
+    },
+    {
+      "limit": 88,
+      "pairs": 41,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 87
+    },
+    {
+      "limit": 89,
+      "pairs": 42,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 89
+    },
+    {
+      "limit": 90,
+      "pairs": 42,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 89
+    },
+    {
+      "limit": 91,
+      "pairs": 43,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 91
+    },
+    {
+      "limit": 92,
+      "pairs": 43,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 91
+    },
+    {
+      "limit": 93,
+      "pairs": 44,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 93
+    },
+    {
+      "limit": 94,
+      "pairs": 44,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 93
+    },
+    {
+      "limit": 95,
+      "pairs": 45,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 95
+    },
+    {
+      "limit": 96,
+      "pairs": 45,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 95
+    },
+    {
+      "limit": 97,
+      "pairs": 46,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 97
+    },
+    {
+      "limit": 98,
+      "pairs": 46,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 97
+    },
+    {
+      "limit": 99,
+      "pairs": 47,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 99
+    },
+    {
+      "limit": 100,
+      "pairs": 47,
+      "mean_query": true,
+      "finalists": 3,
+      "used": 99
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Preserve the exact bytes of the checksummed R17 artifacts across platforms.
+* -text
+# Keep source archives identical to the verified public package.
+.gitattributes export-ignore

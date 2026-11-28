@@ -1,0 +1,178 @@
+[
+  {
+    "file": "data/figure1_witness.json",
+    "derivation": "Deterministic propagation results including the physical blind direction and all boundary-control iterates.",
+    "sources": [
+      {
+        "path": "papers/PRA/theory/full_experiment_open_migration_20261019/support/witness_results.json",
+        "sha256": "098c92950277fa6d72350aaea4667778d64caec02f204e849a6f06938d6ae6b0"
+      }
+    ]
+  },
+  {
+    "file": "data/figure2_reference_curves.json",
+    "derivation": "Retained spectrum and normalized plotted ordinates for checking the independent matrix calculation.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_original_layout_20261023/data/plot_arrays.json",
+        "sha256": "a5587840750f2685c4d09c4c02ae71713c6e69bd8a8e2e25ad5b99c212febf2e"
+      }
+    ]
+  },
+  {
+    "file": "data/three_qubit_ccz_responses.npz",
+    "derivation": "Numeric derivative matrices for diagnostic and hidden ranks. Prior, weight, selected covariance/response blocks, settings and batch schedules for three recorded full-budget allocations.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/three_qubit_ccz_library.npz",
+        "sha256": "d92ff9da3c29569aab8cdf3818f3bbebbcf0169c0d7259b664029c8505976a04"
+      },
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/three_qubit_ccz_designs.npz",
+        "sha256": "5dfd8318ec58ab34f697652c25fc0e25e8dd1737c88a96901d3dbe951e1e2b97"
+      }
+    ]
+  },
+  {
+    "file": "data/two_qubit_cz_responses.npz",
+    "derivation": "Numeric derivative matrices for diagnostic and hidden ranks.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/two_qubit_cz_library.npz",
+        "sha256": "9a7e0a2c80966c57b6a7c6b05b4c84bca5ac89737be04f30438219435094700a"
+      }
+    ]
+  },
+  {
+    "file": "data/figure3_development.csv",
+    "derivation": "Selected method and scalar task fields from SHA-verified development or reference groups.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/results/mechanism_ccz.jsonl",
+        "sha256": "f9cb44189dbec11e7eefa0a89dbf4e05c5b594bc2bce87867cee543ae96f31e1"
+      }
+    ]
+  },
+  {
+    "file": "data/figure3_reference.csv",
+    "derivation": "Selected method and scalar task fields from SHA-verified development or reference groups.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/results/mechanism_ccz.jsonl",
+        "sha256": "f9cb44189dbec11e7eefa0a89dbf4e05c5b594bc2bce87867cee543ae96f31e1"
+      }
+    ]
+  },
+  {
+    "file": "data/table1_inference.csv",
+    "derivation": "Shared-record CCZ inference, original allocation, one row per estimator and paired simulation task.",
+    "sources": [
+      {
+        "path": "papers/PRA/theory/full_experiment_open_migration_20261019/support/attribution_three_qubit_ccz_two_qubit_cz_checkpoint.jsonl",
+        "sha256": "e7b710e6e5bcf9f9ca95e2eb5155fc99ec32cecefbf016f8036ff84c0f6708e8"
+      }
+    ]
+  },
+  {
+    "file": "data/table1_deployments.csv",
+    "derivation": "One scalar row per recorded method/task for the two full-budget, zero-mismatch contrasts.",
+    "sources": [
+      {
+        "path": "papers/PRA/theory/full_experiment_open_migration_20261019/results/general_internal_per_task.csv",
+        "sha256": "ec2875ab2953deedd1e49ade3df8fa471641c5398fb7eda9a80df147d1f39219"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/data/counts.jsonl",
+    "derivation": "Unchanged simulated finite-count record or reference output.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/finite_count_results/counts.jsonl",
+        "sha256": "7a9f6ea45ff5e457168c195b753dda02d4d2344b43a5387089e68246a6b00480"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/data/witness.json",
+    "derivation": "Unchanged simulated finite-count record or reference output.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/finite_count_results/witness.json",
+        "sha256": "c1691edc3405dbda4e8fe3a5c2658fa91698934b861995965c17d637d1dea704"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/data/exact_witness.json",
+    "derivation": "Unchanged simulated finite-count record or reference output.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/finite_count_results/exact_witness.json",
+        "sha256": "3e7e43a549b594341e117507bbfc9c467eec8050bc3aed20ec1c99c63a222a3f"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/data/summary.json",
+    "derivation": "Unchanged simulated finite-count record or reference output.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/finite_count_results/summary.json",
+        "sha256": "30ce20b05add96d79e0f62716537da8b93c350c40fd6f130e4ddeba338225017"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/finite_count_study.py",
+    "derivation": "Original computation, with an explicit --out option for regenerated output.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/code/finite_count_study.py",
+        "sha256": "19542fe5d1c7f354084433dfd55fb32ae42b3e35120c2e90f39767472477339b"
+      }
+    ]
+  },
+  {
+    "file": "single_qubit/exact_finite_count_witness.py",
+    "derivation": "Original rational interval arithmetic with explicit --out and --witness arguments to reproduce and verify the archived realization.",
+    "sources": [
+      {
+        "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/code/exact_finite_count_witness.py",
+        "sha256": "9e3365284eef9b77307b390600f9636fbde84238dd599c2acd841f6dd064dca9"
+      }
+    ]
+  },
+  {
+    "file": "data/figure2_selected_settings.csv",
+    "derivation": "Selected product states labeled by the signs of their single-qubit Pauli expectations, readout bases in lexicographic XYZ order, depths and prespecified shot totals.",
+    "sources": [
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/three_qubit_ccz_library.npz",
+        "sha256": "d92ff9da3c29569aab8cdf3818f3bbebbcf0169c0d7259b664029c8505976a04"
+      },
+      {
+        "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/three_qubit_ccz_designs.npz",
+        "sha256": "5dfd8318ec58ab34f697652c25fc0e25e8dd1737c88a96901d3dbe951e1e2b97"
+      }
+    ]
+  },
+  {
+    "file": "reproduce.py",
+    "derivation": "Release analysis and plotting code. The following source routines specify the output statistics, original bootstrap seeds, hidden rank and Gaussian posterior convention.",
+    "sources": [
+      {
+        "path": "papers/PRA/theory/full_experiment_open_migration_20261019/support/analyze.py",
+        "sha256": "16da4410ccd257b9266573138c2e333703983de010598e9b0eaa0eb7ff37fb16"
+      },
+      {
+        "path": "papers/PRA/theory/full_experiment_open_migration_20261019/support/general_model.py",
+        "sha256": "3b54bca3b775bf67dacbb79143f107636d1561879170e6eaddfbd4cda1b7ea19"
+      },
+      {
+        "path": "papers/PRA/research/constrained_original_layout_20261023/support/prepare_arrays.py",
+        "sha256": "80013b00755ce39e24a7add184a2f83ff78da60c3e6b6abff74409b4711284d9"
+      }
+    ]
+  }
+]

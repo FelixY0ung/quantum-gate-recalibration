@@ -1,0 +1,4 @@
+method,queries,settings,depth,shots_per_setting_per_query,SPSA_pairs,independent_finalists
+ORBIT adaptation,17,4,2,10000,6,3
+SVD adaptation,17,4,2,10000,6,3
+GSC adaptation,1,4,1,60000,0,0

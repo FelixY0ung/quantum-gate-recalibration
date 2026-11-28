@@ -1,0 +1,306 @@
+"""Recalculate the data behind R17 Figs. 1(b-d), 2, 3, 5 and Table I."""
+import argparse
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy.linalg import block_diag, null_space
+
+from single_qubit import finite_count_study as finite
+
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+SINGLE = HERE / "single_qubit" / "data"
+KINDS = ("kernel_qr", "full_response_qr", "gate_weighted")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_csv(name):
+    with (DATA / name).open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def check_gates():
+    witness = read_json(DATA / "figure1_witness.json")
+    archived = read_json(DATA / "figure2_reference_curves.json")
+    ranks = {}
+    for gate in ("three_qubit_ccz", "two_qubit_cz"):
+        with np.load(DATA / f"{gate}_responses.npz", allow_pickle=False) as geometry:
+            a, b = geometry["A"], geometry["B"]
+            spectrum = np.linalg.svd(b @ null_space(a, rcond=1e-10), compute_uv=False)
+            ranks[gate] = {
+                "diagnostic_rank": int(np.linalg.matrix_rank(a, tol=1e-8)),
+                "hidden_rank": int(np.sum(spectrum > max(1e-8, 1e-10 * spectrum[0]))),
+            }
+            if gate == "three_qubit_ccz":
+                ccz_spectrum = spectrum
+                np.testing.assert_allclose(spectrum, archived["spectrum"], atol=2e-12, rtol=1e-8)
+                params = np.append(witness["direction"], 0.0)
+                assert np.linalg.norm(a @ params) < 1e-10
+                gate_norm = np.linalg.norm(b @ params)
+                for r in witness["nullspace_rows"]:
+                    expected = (r["amplitude"] * gate_norm)**2 / 8
+                    np.testing.assert_allclose(expected, r["quadratic_prediction"], rtol=1e-10)
+                curves = posterior_curves(geometry)
+    assert [r["hidden_rank"] for r in ranks.values()] == [251, 6]
+    assert all(r["diagnostic_rank"] == 2 for r in ranks.values())
+    for kind in KINDS:
+        np.testing.assert_allclose(curves[kind], archived["curves"][kind], rtol=1e-9)
+    rows = sorted(witness["nullspace_rows"], key=lambda r: r["amplitude"])
+    endpoints = {str(r["amplitude"]): r["nominal_channel_distance"] for r in (rows[0], rows[-1])}
+    return witness, ccz_spectrum, curves, {"ranks": ranks, "witness_D0_at_endpoints": endpoints,
+                                           "normalized_variance": curves}
+
+
+def posterior_curves(geometry):
+    def variance(indices, counts):
+        h = np.vstack([a, *responses[indices]])
+        noise = block_diag(rdiag, *[covariances[i] / (10000 * n) for i, n in zip(indices, counts)])
+        gain = np.linalg.solve(h @ prior @ h.T + noise, h @ prior).T
+        posterior = prior - gain @ h @ prior
+        return np.trace(weight @ ((posterior + posterior.T) / 2))
+
+    a, weight, prior, rdiag = (geometry[k] for k in ("A", "W", "prior", "Rdiag"))
+    responses, covariances = geometry["response"], geometry["covariance"]
+    phi0 = variance([], [])
+    curves = {}
+    for kind in KINDS:
+        batches = geometry[kind + "_batches"]
+        support = np.flatnonzero(batches)
+        curves[kind] = [1.0]
+        for n in range(1, len(support) + 1):
+            indices = support[:n]
+            curves[kind].append(float(variance(indices, batches[indices]) / phi0))
+    return curves
+
+
+def mechanism():
+    dev = read_csv("figure3_development.csv")
+    ref = read_csv("figure3_reference.csv")
+    by_seed = defaultdict(list)
+    for r in dev:
+        accepted = int(r["deployed"])
+        before = float(r["loss_before"])
+        full = float(r["candidate_loss"]) if accepted else before
+        visible = float(r["visible_candidate_loss"]) if accepted else before
+        np.testing.assert_allclose(full, float(r["deployed_loss"]), rtol=0, atol=1e-15)
+        by_seed[int(r["seed"])].append([visible, full])
+    assert len(by_seed) == 32 and all(len(pair) == 2 for pair in by_seed.values())
+    paired = np.array([np.mean(tasks, axis=0) for tasks in by_seed.values()])
+    upper = np.array([float(r["posterior_upper_change"]) for r in ref])
+    delta = np.array([float(r["candidate_loss"]) - float(r["loss_before"]) for r in ref])
+    accepted = np.array([bool(int(r["deployed"])) for r in ref])
+    assert len(ref) == 40 and len({r["seed"] for r in ref}) == 20
+    assert int(accepted.sum()) == 21 and np.all(delta[accepted] < 0)
+    return paired, (upper, delta, accepted), {
+        "development_tasks": len(dev), "development_seeds": len(by_seed),
+        "visible_and_full_mean_target_losses": paired.mean(axis=0).tolist(),
+        "reference_updates": int(accepted.sum()), "reference_holds": int((~accepted).sum()),
+        "beneficial_held_candidates": int(np.sum(delta[~accepted] < 0)),
+    }
+
+
+def table1():
+    inference = read_csv("table1_inference.csv")
+    out = {}
+    for estimator in ("plug_in", "joint_bayes", "sequential_bayes"):
+        rows = [r for r in inference if r["estimator"] == estimator]
+        assert len(rows) == 40 and len({r["seed"] for r in rows}) == 20
+        out[estimator] = {name: float(np.mean([float(r[field]) for r in rows]))
+                          for name, field in (("D0", "post_infidelity"), ("target_loss", "post_target_infidelity"))}
+    out["sequential_vs_joint_max_abs_difference"] = {
+        field: max(abs(float(r[field])) for r in inference if r["estimator"] == "sequential_bayes")
+        for field in ("mean_difference_from_joint", "covariance_difference_from_joint")
+    }
+    assert max(out["sequential_vs_joint_max_abs_difference"].values()) < 1e-15
+    np.testing.assert_allclose(list(out["joint_bayes"].values()), list(out["sequential_bayes"].values()),
+                               rtol=0, atol=1e-15)
+    rows = read_csv("table1_deployments.csv")
+    for model, baseline, seed in (("three_qubit_ccz", "no_update", 2026091974),
+                                  ("two_qubit_cz", "original_only_guarded", 2026092975)):
+        pairs = defaultdict(dict)
+        for r in rows:
+            if r["model"] == model:
+                pairs[(int(r["seed"]), r["scenario"])][r["method"]] = r
+        clustered = defaultdict(list)
+        values = []
+        harms = [0, 0]
+        for (s, _), methods in sorted(pairs.items()):
+            base, qr = methods[baseline], methods["full_response_qr_guarded"]
+            a, b = float(base["nominal_distance_deployed"]), float(qr["nominal_distance_deployed"])
+            values.append((a, b))
+            clustered[s].append(b - a)
+            harms[0] += b - float(qr["nominal_distance_before"]) > 1e-6
+            harms[1] += float(qr["target_loss_deployed"]) - float(qr["target_loss_before"]) > 1e-6
+        assert len(pairs) == 240 and len(clustered) == 120 and all(len(v) == 2 for v in clustered.values())
+        seed_means = np.array([np.mean(v) for v in clustered.values()])
+        draws = np.random.default_rng(seed).choice(seed_means, size=(20000, len(clustered))).mean(axis=1)
+        out[model] = {"baseline_and_QR_D0": np.mean(values, axis=0).tolist(),
+                      "paired_difference": float(seed_means.mean()),
+                      "CI95": np.quantile(draws, [.025, .975]).tolist(),
+                      "QR_increases_over_1e-6_D0_and_target_loss": harms}
+    return out
+
+
+def count_study(replay_dir=None):
+    reference = read_json(SINGLE / "summary.json")
+    model = finite.Model(**reference["known_model"])
+    groups = defaultdict(list)
+    seen = set()
+    if replay_dir:
+        regenerated = {}
+        for line in (replay_dir / "counts.jsonl").read_text(encoding="utf-8").splitlines():
+            record = json.loads(line)
+            key = (record["scenario"], record["n"], record["repetition"])
+            if key in regenerated:
+                raise ValueError(f"Duplicate regenerated count at {key}")
+            regenerated[key] = record["k"]
+        archived_witness = read_json(SINGLE / "witness.json")
+        new_witness = read_json(replay_dir / "witness.json")
+        for field in archived_witness:
+            np.testing.assert_allclose(new_witness[field], archived_witness[field], rtol=1e-10, atol=2e-14)
+        if read_json(replay_dir / "exact_witness.json") != read_json(SINGLE / "exact_witness.json"):
+            raise ValueError("Regenerated rational certificate differs from the archived certificate")
+    for line in (SINGLE / "counts.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        scenario, n, k = row["scenario"], row["n"], row["k"]
+        key = (scenario, n, row["repetition"])
+        assert key not in seen
+        seen.add(key)
+        if replay_dir and regenerated.pop(key) != k:
+            raise ValueError(f"Regenerated binomial count differs at {key}")
+        eps, b = finite.constants(k, n, model)
+        mu, variance, cap = finite.working_proxy(k, n, model)
+        s = finite.closed_step(k, n, model, admissible_cap=cap)
+        assert finite.proxies_pass(s, mu, variance)
+        upper = finite.upper(s, k, n, model)
+        theta = np.array(reference["states_for_generation_and_scoring"][scenario])
+        gain = float(finite.loss(theta, model.eta) - finite.loss(theta - [0., 0., s], model.eta))
+        inside = bool(abs(k / n - finite.probability(theta, model.eta)) <= eps)
+        observed = [row[k] for k in ("s", "alpha", "upper", "certified_gain", "actual_gain", "proxy_cap", "B")]
+        expected = [s, s / model.candidate_cap, upper, max(0., -upper), gain, cap, b]
+        if not np.allclose(observed, expected, atol=2e-14, rtol=1e-10) or row["truth_in_interval"] != inside:
+            raise ValueError(f"Count replay mismatch at {key}")
+        groups[scenario, n].append({"s": s, "actual_gain": gain, "certified_gain": max(0., -upper),
+                                    "truth_in_interval": inside})
+    assert len(groups) == 20 and len(seen) == 10240
+    if replay_dir and regenerated:
+        raise ValueError("Extra count records in regenerated output")
+    summary = {}
+    for (scenario, n), rows in groups.items():
+        assert len(rows) == 512
+        result = finite.summarize(rows)
+        for key, value in result.items():
+            np.testing.assert_allclose(value, reference["summary"][scenario][str(n)][key], atol=2e-14)
+        summary.setdefault(scenario, {})[n] = result
+    return summary
+
+
+def plots(out, witness, spectrum, curves, paired, reference, finite_results, threshold):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 4, figsize=(14, 3.4), layout="constrained")
+    for sign in (-1, 1):
+        rows = sorted((r for r in witness["nullspace_rows"] if r["amplitude"] * sign > 0),
+                      key=lambda r: abs(r["amplitude"]))
+        x = [abs(r["amplitude"]) for r in rows]
+        axes[0].loglog(x, [np.linalg.norm(r["diagnostic_residual"]) for r in rows], "o-", label=f"sign {sign:+d}")
+        axes[1].loglog(x, [r["nominal_channel_distance"] for r in rows], "o-")
+    axes[1].loglog(x, [r["quadratic_prediction"] for r in rows], "k--", label="Quadratic prediction")
+    for ax, title in zip(axes[:2], ("Diagnostic change (rad)", "Nominal channel distance")):
+        ax.set(xlabel="Normalized amplitude |t|", ylabel=title)
+        ax.legend(fontsize=8)
+    for method, label in (("physical_boundary_cycle", "Physical boundary"),
+                          ("observation_minimum_norm_subspace", "Minimum norm")):
+        rows = [r for r in witness["boundary_rows"] if r["method"] == method]
+        x = [r["boundary_offset_rad"] for r in rows]
+        for ax, field in zip(axes[2:], ("nominal_channel_distance", "residual_norm")):
+            y = np.array([r[field] for r in rows])
+            # A true zero has no position on a logarithmic axis.
+            ax.semilogy(x, np.ma.masked_less_equal(y, 0), "o-", label=label)
+    for ax, title in zip(axes[2:], ("Nominal channel distance", "Diagnostic residual (rad)")):
+        ax.set(xlabel="Boundary offset (rad)", ylabel=title)
+    axes[2].legend(fontsize=8)
+    fig.savefig(out / "figure1_numeric.png", dpi=160)
+    plt.close(fig)
+
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9, 3.8), layout="constrained")
+    modes = np.arange(1, len(spectrum) + 1)
+    ax.semilogy(modes, spectrum, color="tab:blue")
+    ax.set(xlabel="Hidden-mode index", ylabel="Singular value")
+    cx = ax.twinx()
+    cx.plot(modes, np.cumsum(spectrum**2) / np.sum(spectrum**2), "k--")
+    cx.set_ylabel("Cumulative squared spectral weight")
+    for kind, y in curves.items():
+        bx.plot(range(len(y)), y, "o-", label=kind.replace("_", " "))
+    bx.set(xlabel="Supplemental settings", ylabel="Normalized posterior gate variance")
+    bx.legend(fontsize=8)
+    fig.savefig(out / "figure2_design.png", dpi=160)
+    plt.close(fig)
+
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9, 3.8), layout="constrained")
+    ax.plot([0, 1], paired.T * 1e4, color=".7", lw=.8)
+    ax.plot([0, 1], paired.mean(axis=0) * 1e4, "o-", color="black")
+    ax.set(xticks=[0, 1], xticklabels=["Visible only", "Full correction"], ylabel="Target loss (units of 1e-4)")
+    x, y, updates = reference
+    for mask, label in ((updates, "Update"), (~updates, "Hold")):
+        bx.scatter(x[mask] * 1e6, y[mask] * 1e6, label=label, s=20)
+    lo, hi = min(x.min(), y.min()) * 1e6, max(x.max(), y.max()) * 1e6
+    bx.plot([lo, hi], [lo, hi], "k--")
+    bx.set(xlabel="Posterior upper change (units of 1e-6)", ylabel="Actual candidate change (units of 1e-6)")
+    bx.legend()
+    fig.savefig(out / "figure3_mechanism.png", dpi=160)
+    plt.close(fig)
+
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
+    budgets = sorted(finite_results["positive_axis"])
+    for scenario in ("positive_axis", "positive_off_axis"):
+        ax.plot(budgets, [finite_results[scenario][n]["accepted"] / 512 for n in budgets],
+                "o-", label=scenario.replace("_", " "))
+    for field, label in (("mean_gain_all_tasks", "Actual gain"), ("mean_certified_gain_all_tasks", "Certified gain")):
+        bx.plot(budgets, [finite_results["positive_axis"][n][field] * 1e3 for n in budgets], "o-", label=label)
+    for panel, y_label in ((ax, "Acceptance fraction"), (bx, "Mean gain (units of 1e-3)")):
+        panel.axhline(0, color=".4", linestyle=":", label="Whole-prior guard")
+        panel.axvline(threshold, color=".5", linestyle="--")
+        panel.set(xscale="log", xlabel="Shots per task", ylabel=y_label, xticks=budgets, xticklabels=budgets)
+        panel.legend(fontsize=8)
+    fig.savefig(out / "figure5_counts.png", dpi=160)
+    plt.close(fig)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, help="Write recalculated summaries and plots to this directory")
+    parser.add_argument("--replay-dir", type=Path, help="Additionally compare regenerated counts and rational witness against the archive")
+    args = parser.parse_args()
+    witness, spectrum, curves, geometry_summary = check_gates()
+    paired, ref, mechanism_summary = mechanism()
+    table = table1()
+    counts = count_study(args.replay_dir)
+    threshold = int(np.ceil(read_json(SINGLE / "witness.json")["sufficient_n_for_acceptance_on_coverage_event"]))
+    assert threshold == 4982
+    np.testing.assert_allclose(np.array(table["three_qubit_ccz"]["CI95"]) * 1e6,
+                               [-0.3643, -0.2138], atol=0.00005, rtol=0)
+    np.testing.assert_allclose(np.array(table["two_qubit_cz"]["CI95"]) * 1e6,
+                               [-271.8, -234.5], atol=0.05, rtol=0)
+    assert table["three_qubit_ccz"]["QR_increases_over_1e-6_D0_and_target_loss"] == [2, 71]
+    result = {"geometry": geometry_summary, "mechanism": mechanism_summary, "table1": table,
+              "single_qubit": counts, "single_qubit_sufficient_budget": threshold}
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "study_summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        plots(args.out, witness, spectrum, curves, paired, ref, counts, threshold)
+    print("Verified two hidden ranks, three designs, 104 mechanism tasks, three Table I rows and 10,240 count draws.")
+
+
+if __name__ == "__main__":
+    main()
+

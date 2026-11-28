@@ -1,0 +1,66 @@
+"""Regenerate a primary CCZ task from the frozen model and pseudo-random seeds."""
+import argparse
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'simulation'))
+import env  # Set numerical thread counts before importing the scientific stack.
+import numpy as np
+import common
+import restricted
+import restricted_search_v2
+from full_plant import target_loss
+from records import canonical_groups, METHODS
+
+STREAM = {'Proposed': 0, 'ORBIT_style': 1, 'GSC_style': 2, 'SVD_style': 4}
+
+
+def regenerate(model, group):
+    _, seed, scene, scale, mismatch = group['job']
+    drift = common.generated_drift(model, seed, group['scene'])
+    initial = model.unitary(drift, mismatch)
+    before = target_loss(initial, model.target_unitary)
+    phase, counts = restricted.phase_observation(model, initial, drift, seed, scene)
+    np.testing.assert_array_equal(counts, group['phase_counts'])
+    for name in METHODS:
+        stream = STREAM[name]
+        instrument = restricted.Instrument(model, drift, mismatch, seed, scene, 500 + stream,
+                                           scale, initial)
+        if name == 'Proposed':
+            correction, _ = restricted.main_method(instrument, model, phase)
+        elif name == 'GSC_style':
+            correction, _ = restricted.gsc(instrument, model)
+        else:
+            rng = np.random.default_rng(np.random.SeedSequence([seed, scene, stream, 2026102203]))
+            correction, _ = restricted_search_v2.search(instrument, model, rng, name == 'SVD_style')
+        after = target_loss(model.unitary(drift - correction, mismatch), model.target_unitary)
+        reference = group['rows'][name]
+        np.testing.assert_allclose([before, after], [reference['before'], reference['after']],
+                                   rtol=0, atol=3e-11)
+        np.testing.assert_allclose(model.basis.T @ correction, reference['correction'], rtol=0, atol=1e-10)
+        np.testing.assert_array_equal([record['histogram'] for record in instrument.records],
+                                      [record['histogram'] for record in reference['records']])
+        actual = instrument.ledger.record()
+        actual['per_setting_shots'] = {str(i): n for i, n in actual['per_setting_shots'].items()}
+        if actual != reference['resources']:
+            raise ValueError(f'{seed} {name}: resource ledger differs')
+        print(f"{seed} {group['scene']} {name}: {len(instrument.records)} matching histograms, "
+              f"gain {before-after:.12g}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--seed', type=int, choices=range(64101, 64301), metavar='64101..64300', default=64101)
+    parser.add_argument('--scene', choices=['natural', 'mixed_boundary'], default='natural')
+    parser.add_argument('--all', action='store_true', help='Regenerate all 400 tasks sequentially')
+    args = parser.parse_args()
+    model = common.Model()
+    for group in canonical_groups():
+        if args.all or (group['seed'] == args.seed and group['scene'] == args.scene):
+            regenerate(model, group)
+        if not args.all and group['seed'] == args.seed and group['scene'] == args.scene:
+            return
+
+if __name__ == '__main__':
+    main()
