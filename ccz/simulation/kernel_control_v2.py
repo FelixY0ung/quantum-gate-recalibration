@@ -29,9 +29,7 @@ def target_change(model, basis, coefficients, candidate):
     return v1.model_loss(model, physical - candidate) - v1.model_loss(model, physical)
 
 
-def decide(model, basis, mean, covariance, selected):
-    initial = v1.decide(model, basis, mean, covariance, selected, guarded=False)
-    candidate = initial.candidate
+def target_screen(model, basis, mean, covariance, candidate):
     change = target_change(model, basis, mean, candidate)
     gradient = np.empty(len(mean))
     for i in range(len(mean)):
@@ -41,6 +39,13 @@ def decide(model, basis, mean, covariance, selected):
                        target_change(model, basis, mean - displacement, candidate)) / (2 * FD_STEP)
     sd = float(np.sqrt(max(gradient @ covariance @ gradient, 0.0)))
     upper = change + base.RISK_Z * sd
+    return change, sd, upper
+
+
+def decide(model, basis, mean, covariance, selected):
+    initial = v1.decide(model, basis, mean, covariance, selected, guarded=False)
+    candidate = initial.candidate
+    change, sd, upper = target_screen(model, basis, mean, covariance, candidate)
     if initial.risk_mean < 0 and initial.risk_upper <= base.RISK_TOLERANCE and upper < 0:
         correction, action = candidate.copy(), "deploy"
     else:

@@ -20,6 +20,8 @@ python -B studies/reproduce.py --replay-dir ../results/counts --out ../results/i
 
 To verify only the predeclared witness, run `python -B studies/single_qubit/exact_finite_count_witness.py --out ../results/exact`. It reads the archived witness by default. Python 3.14.6, NumPy 2.4.6, SciPy 1.18.0 and Matplotlib 3.11.0 were used to test this directory.
 
+The witness in `witness.json` uses a prescribed half-width of 0.014 at 10,000 shots. The sufficient budget of 4,982 in Fig. 5 uses the standard Hoeffding half-width at each shot count. For a wider prescribed half-width, use the general condition preceding Eq. (36).
+
 ## Data scope
 
 | Manuscript item | Inputs and calculation |
@@ -32,5 +34,5 @@ To verify only the predeclared witness, run `python -B studies/single_qubit/exac
 
 For the internal open models, reconstruction starts from the finite-difference Jacobians, selected settings and simulated pulse-level outcomes. The stored gate matrix `B` includes the factor `sqrt(D/2)`. The hidden rank uses the spectrum of this matrix restricted to the diagnostic nullspace, with threshold `max(1e-8, 1e-10 * s_max)`. The CCZ weight matrix is `B.T @ B / 8`; uncertainty curves account for the seven-moment covariance of each selected setting. Source identities and hashes are listed in `provenance.json`.
 
-The finite-count study supports regeneration from its model and seed. A hold contributes zero gain. The archived sample includes the harmful zero-drift deployment at 1,024 shots.
+The finite-count study supports regeneration from its model and seed. If the observed count interval falls entirely outside the probability range of the prior ball, the rule keeps the original pulse. Both endpoints of the model range are feasible. The replay checks both tails, endpoint overlap and a feasible correction. All 10,240 archived draws have a nonempty compatible set. A hold contributes zero gain. The archived sample includes the harmful zero-drift deployment at 1,024 shots.
 

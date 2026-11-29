@@ -9,7 +9,7 @@ exact rational arithmetic for one concrete count realization.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import asin, atan2, cos, exp, log, pi, sin, sqrt
+from math import asin, atan2, cos, exp, isfinite, log, pi, sin, sqrt
 from pathlib import Path
 import json
 import numpy as np
@@ -48,6 +48,16 @@ class Model:
     def intrinsic_threshold(self):
         return self.probability_remainder+self.h+self.q
 
+    @property
+    def probability_range(self):
+        # The prior ball attains both extrema at y=0, z=±min(R, pi/2).
+        contrast = self.eta * sin(min(self.radius, pi / 2))
+        return (1 - contrast) / 2, (1 + contrast) / 2
+
+    def has_compatible_drift(self, observed, half_width):
+        lower, upper = self.probability_range
+        return observed - half_width <= upper and observed + half_width >= lower
+
 
 def probability(theta, eta):
     x, y, z = np.asarray(theta, float)
@@ -64,9 +74,10 @@ def loss(theta, eta):
 def constants(k, n, model, epsilon=None):
     if n < 1 or not 0 <= k <= n:
         raise ValueError("Invalid counts")
-    eps = sqrt(log(2/model.delta)/(2*n)) if epsilon is None else float(epsilon)
-    if eps < 0:
-        raise ValueError("Negative interval width")
+    standard_width = sqrt(log(2/model.delta)/(2*n))
+    eps = standard_width if epsilon is None else float(epsilon)
+    if not isfinite(eps) or eps < standard_width:
+        raise ValueError("The prescribed half-width must be finite and at least the Hoeffding half-width")
     B = k/n-.5-eps-model.probability_remainder-model.h
     return eps, B
 
@@ -86,7 +97,7 @@ def closed_step(k, n, model, epsilon=None, admissible_cap=None):
     they yield [0,cap], pass that cap; this function never changes a proposal.
     """
     eps, B = constants(k, n, model, epsilon)
-    if B <= model.q:
+    if not model.has_compatible_drift(k / n, eps) or B <= model.q:
         return 0.
     cap = model.candidate_cap if admissible_cap is None else min(
         model.candidate_cap, max(0., float(admissible_cap)))
@@ -226,7 +237,8 @@ def main():
             # closed formula, not an input to action selection.
             for row in block[:3]:
                 k, cap = row["k"], row["proxy_cap"]
-                if cap > 0:
+                half_width, _ = constants(k, n, model)
+                if cap > 0 and model.has_compatible_drift(k / n, half_width):
                     res = minimize_scalar(lambda s: upper(s, k, n, model),
                                           bounds=(0., cap), method="bounded",
                                           options={"xatol": 1e-14})

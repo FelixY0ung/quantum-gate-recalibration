@@ -151,7 +151,32 @@ def table1():
     return out
 
 
+def check_compatibility_guard():
+    model = finite.Model()
+    for k in (0, 512):
+        width, _ = finite.constants(k, 512, model)
+        assert not model.has_compatible_drift(k / 512, width)
+        assert finite.closed_step(k, 512, model) == 0
+    assert finite.closed_step(5600, 10000, model) > 0
+    width, _ = finite.constants(5600, 10000, model)
+    for invalid in (np.nextafter(width, 0.), np.nan, np.inf):
+        with np.testing.assert_raises(ValueError):
+            finite.closed_step(5600, 10000, model, epsilon=invalid)
+    # Touching either endpoint of the closed model range is feasible.
+    for edge in model.probability_range:
+        assert model.has_compatible_drift(edge, 0.)
+    lower, upper = model.probability_range
+    assert model.has_compatible_drift(1., 1. - upper)
+    assert not model.has_compatible_drift(np.nextafter(lower, -np.inf), 0.)
+    assert not model.has_compatible_drift(np.nextafter(upper, np.inf), 0.)
+    # When the ball includes pi/2, the extrema occur inside the ball.
+    large_ball = finite.Model(eta=1., radius=1.9)
+    assert large_ball.probability_range == (0., 1.)
+    assert large_ball.has_compatible_drift(1., 0.)
+
+
 def count_study(replay_dir=None):
+    check_compatibility_guard()
     reference = read_json(SINGLE / "summary.json")
     model = finite.Model(**reference["known_model"])
     groups = defaultdict(list)

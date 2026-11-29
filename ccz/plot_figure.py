@@ -1,80 +1,83 @@
-"""Plot the numerical panels from the reconstructed CCZ outcomes."""
+"""Render manuscript Fig. 4(a–c) from the replayed CCZ statistics."""
+import io
+
 import matplotlib
-matplotlib.use('Agg')
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
-METHODS = ('Proposed', 'ORBIT_style', 'GSC_style', 'SVD_style')
-LABELS = ('Our method', 'ORBIT', 'GSC', 'SVD')
-COLORS = ('#245E9B', '#C47A43', '#418568', '#7B8795')
-MARKERS = ('D', 'o', 's', 'v')
+
+LABELS = ("Our method", "ORBIT", "GSC", "SVD")
+COLORS = ("#245e9b", "#c47a43", "#418568", "#7b8795")
+MARKERS = ("D", "o", "s", "v")
 
 
 def render(data, out):
-    plt.rcdefaults()
-    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 8.2, 'axes.labelsize': 8.2,
-                        'axes.titlesize': 9.2, 'xtick.labelsize': 7.7, 'ytick.labelsize': 7.7,
-                        'legend.fontsize': 7.5, 'axes.spines.top': False, 'axes.spines.right': False,
-                        'axes.edgecolor': '#BAC4CE', 'axes.linewidth': .75, 'grid.color': '#E5EAF0',
-                        'grid.linewidth': .6, 'pdf.fonttype': 42, 'ps.fonttype': 42,
-                        'savefig.facecolor': 'white'})
-    fig = plt.figure(figsize=(7.3, 6.0))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1, .84])
-    a, b, c = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
-    fig.subplots_adjust(left=.10, right=.98, top=.92, bottom=.10, hspace=.63, wspace=.39)
-    x = np.arange(len(METHODS))
-    a.axhspan(-.48, .48, color='#F0F5FC', zorder=0)
-    means = np.array([q['mean_gain'] for q in data['methods']]) * 1e6
-    ci = np.array([q['gain_ci95'] for q in data['methods']]) * 1e6
-    for i in x:
-        a.errorbar(means[i], i, xerr=[[means[i] - ci[i, 0]], [ci[i, 1] - means[i]]],
-                   fmt=MARKERS[i], color=COLORS[i], ms=5.5, capsize=2.5, elinewidth=1.2, zorder=3)
-        a.text(.98, i, f'{means[i]:.3f}', transform=a.get_yaxis_transform(), ha='right', va='center',
-               fontsize=7.2, color=COLORS[i], fontweight='bold' if i == 0 else 'normal')
-    a.axvline(0, ls='--', lw=.9, color='#4A535D')
-    a.text(.035, .03, 'No update = 0', transform=a.transAxes, fontsize=7.1, color='#4A535D')
-    a.set_yticks(x, LABELS)
-    a.set_ylim(len(METHODS) - .45, -.55)
-    a.set_xlim(-3, 16.6)
-    a.set_xticks([0, 4, 8, 12, 16])
-    a.set_xlabel(r'Mean net gain ($10^{-6}$)')
-    a.set_title('(a) Recalibration benefit', loc='left', fontweight='bold', pad=12)
-    a.grid(axis='x')
-    b.axvline(0, color='#4A535D', ls='--', lw=.9)
-    low = high = 0.
-    for i, q in enumerate(data['paired']):
-        eff = q['mean'] * 1e6
-        lo, hi = np.array(q['ci95']) * 1e6
-        low, high = min(low, lo), max(high, hi)
-        b.errorbar(eff, i, xerr=[[eff - lo], [hi - eff]], fmt=MARKERS[i + 1], color=COLORS[i + 1],
-                   ms=5.5, capsize=2.5, elinewidth=1.2)
-        mantissa, exponent = f"{q['holm_p']:.1e}".split('e')
-        ptext = rf'${mantissa}\times 10^{{{int(exponent)}}}$'
-        b.text(.98, i, ptext, transform=b.get_yaxis_transform(), ha='right', va='center',
-               fontsize=7.5, color='#435161')
-    b.set_yticks(range(len(data['paired'])), LABELS[1:])
-    b.set_ylim(len(data['paired']) - .5, -.55)
-    b.set_xlim(low - .6, high + max(3.4, (high - low) * .34))
-    b.text(.98, 1.07, r'$p_{\rm Holm}$', transform=b.transAxes, ha='right', fontsize=8)
-    b.set_xlabel(r'Our method minus baseline ($10^{-6}$)')
-    b.set_title('(b) Paired loss difference', loc='left', fontweight='bold', pad=12)
-    b.grid(axis='x')
-    harms = np.array([q['harms'] for q in data['methods']])
-    material = np.array([q['material'] for q in data['methods']])
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 8.2, "axes.labelsize": 8.2,
+        "axes.titlesize": 9.2, "xtick.labelsize": 7.7, "ytick.labelsize": 7.7,
+        "legend.fontsize": 7.5, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.edgecolor": "#bac4ce", "axes.linewidth": .75, "grid.color": "#e5eaf0",
+        "grid.linewidth": .6, "savefig.facecolor": "white"})
+    fig = plt.figure(figsize=(7.3, 6))
+    grid = fig.add_gridspec(2, 2, height_ratios=[1, .84])
+    a = fig.add_subplot(grid[0, 0])
+    b = fig.add_subplot(grid[0, 1])
+    c = fig.add_subplot(grid[1, :])
+    fig.subplots_adjust(left=.115, right=.98, top=.91, bottom=.10, hspace=.63, wspace=.39)
+    x = np.arange(4)
+    a.axhspan(-.48, .48, color="#f0f5fc", zorder=0)
+    for i, result in enumerate(data["methods"]):
+        mean = result["mean_gain"] * 1e6
+        lo, hi = np.array(result["gain_ci95"]) * 1e6
+        a.errorbar(mean, i, xerr=[[mean-lo], [hi-mean]], fmt=MARKERS[i], color=COLORS[i],
+                   capsize=2.5, ms=5.5, elinewidth=1.2)
+        a.text(.98, i, f"{mean:.3f}", transform=a.get_yaxis_transform(), ha="right", va="center",
+               color=COLORS[i], fontsize=7.2, fontweight="bold" if i == 0 else "normal")
+    a.axvline(0, ls="--", lw=.9, color="#4a535d")
+    a.text(.16, .03, "No update = 0", transform=a.transAxes, fontsize=7.1, color="#4a535d")
+    a.set(yticks=x, yticklabels=LABELS, ylim=(3.55, -.55), xlim=(-3, 18), xticks=[0, 4, 8, 12, 16],
+          xlabel=r"Mean net gain ($10^{-6}$)")
+    a.set_title("(a) Recalibration benefit", loc="left", fontweight="bold", pad=12)
+    a.grid(axis="x")
+    b.axvline(0, ls="--", lw=.9, color="#4a535d")
+    for i, result in enumerate(data["paired"]):
+        eff = result["mean"] * 1e6
+        lo, hi = np.array(result["ci95"]) * 1e6
+        b.errorbar(eff, i, xerr=[[eff-lo], [hi-eff]], fmt=MARKERS[i+1], color=COLORS[i+1],
+                   capsize=2.8, ms=3.4 if result["baseline"] == "GSC_style" else 5.5, elinewidth=1.2)
+        mantissa, exponent = f"{result['holm_p']:.1e}".split("e")
+        label = rf"${mantissa}\times 10^{{{int(exponent)}}}$"
+        b.text(.98, i, label, transform=b.get_yaxis_transform(), ha="right", va="center",
+               fontsize=7.5, color="#435161")
+    b.set(yticks=np.arange(3), yticklabels=LABELS[1:], ylim=(2.5, -.55), xlim=(-17, 5.8),
+          xticks=[-15, -10, -5, 0, 5], xlabel=r"Our method minus baseline ($10^{-6}$)")
+    b.text(.98, 1.07, r"$p_{\rm Holm}$", transform=b.transAxes, ha="right", fontsize=8)
+    b.set_title("(b) Paired loss difference", loc="left", fontweight="bold", pad=12)
+    b.grid(axis="x")
     width = .31
-    c.bar(x - width / 2, harms / 4, width, color='#72869A', label='Any loss increase', zorder=3)
-    c.bar(x + width / 2, material / 4, width, color='#CA8346', label=r'Loss increase $>10^{-5}$', zorder=3)
-    for i in x:
-        c.text(i - width / 2, harms[i] / 4 + .7, str(harms[i]), ha='center', fontsize=7.4, color='#425469')
-        c.text(i + width / 2, material[i] / 4 + .7, str(material[i]), ha='center', fontsize=7.4, color='#8D572F')
-    c.set_xticks(x, LABELS)
-    c.set_ylim(0, max(34, float(harms.max() / 4 + 7.5)))
-    c.set_ylabel('Tasks with loss increase (%)')
-    c.set_title('(c) Observed loss-increase events', loc='left', fontweight='bold', pad=12)
-    c.legend(frameon=False, loc='upper right', ncol=2)
-    c.grid(axis='y')
+    for offset, metric, color, label in [
+        (-width/2, "harms", "#72869a", "Any loss increase"),
+        (width/2, "material", "#ca8346", r"Loss increase $>10^{-5}$"),
+    ]:
+        n = np.array([row[metric] for row in data["methods"]])
+        c.bar(x+offset, 100*n/data["tasks"], width, color=color, label=label, zorder=3)
+        for i, count in enumerate(n):
+            c.text(i+offset, 100*count/data["tasks"]+.7, str(count), ha="center",
+                   fontsize=7.4, color="#425469" if offset < 0 else "#8d572f")
+    c.set(xticks=x, xticklabels=LABELS, ylim=(0, 42), ylabel="Tasks with loss increase (%)")
+    c.set_title("(c) Observed loss-increase events", loc="left", fontweight="bold", pad=12)
+    c.legend(frameon=False, loc="upper right", ncol=2)
+    c.grid(axis="y")
     c.set_axisbelow(True)
-    fig.text(.10, .047, 'Open-system CCZ; constrained measurements; 400 tasks / 200 seeds; 95% cluster intervals.', fontsize=6.8, color='#667587')
-    fig.text(.10, .025, 'Gain = before - after (higher is better). Paired tests use Holm adjustment.', fontsize=6.8, color='#667587')
-    fig.savefig(out / 'figure_4.png', dpi=360)
+    # Match the original image dimensions and pixel-density convention used by
+    # the LaTeX trim. The caption supplies experimental conditions.
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", dpi=360)
     plt.close(fig)
+    buffer.seek(0)
+    with Image.open(buffer) as img:
+        target = out / "figure_4.png"
+        resized = img.convert("RGB").resize((2048, 1683), Image.Resampling.LANCZOS)
+        resized.save(target)

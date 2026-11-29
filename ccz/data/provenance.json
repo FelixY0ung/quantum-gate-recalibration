@@ -1,18 +1,30 @@
 {
-  "source_release_commit": "a82f7ba6cbcfcf74e52f37107eabc34d5b7f9bf6",
-  "inputs_sha256": {
-    "data/main_ccz.jsonl.gz": "fceba679a7a3445f1da655501d009ba9efdb261109c9e40f6253a1e63693e040",
-    "data/external_search_v2.jsonl.gz": "ca036203b923e3f07173f91c46c98367736428479a84dfdcbb82bc60f65a7419",
-    "data/archived_summary.json": "75ff859bc74cc211a35ebaa5234b0804e422fe266a756a06f7e6ddf02459762b",
-    "data/nominal_reference.json": "0c79c4e8e81bf67e530c290b9fd1a0e5e342682f3c3e0f66425f59f495d70780",
-    "model/geometry.npz": "eb5d5149aea8d929df3b3e0f7ee865556a3e52436e6c89efa479ab7ea638e4d2",
-    "model/public_model.npz": "f18f711b78771d75c9e296a43d9506c714935fb07751f77934a4e251b8865726",
-    "model/pulse_template.npz": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18"
-  },
-  "selection": "400 main tasks, final search schedules, four displayed methods. Earlier records were verified against their group digests and parent links before selecting fields and merging by job. Model arrays retained for this release preserve their source values and ordering.",
+  "selection": "Original model, acquisition and external search streams retained. For the main comparison, the proposed final decision applies two candidates to the same two histograms. The GSC adaptation uses the depth-four, two-round resource-matched arm. Both losses, all resource ledgers and all supplemental histograms are retained for the four displayed methods.",
   "mismatch_source": {
     "file": "scan_ccz.jsonl",
     "sha256": "c18b2e626b3777b14c8c3dd414c6623317b25fffc8ce49d762f842638f1b449f",
-    "selection": "Unit budget, transfer mismatch 0.03 or 0.10, proposed method only. Original per-job digests checked before extraction."
+    "selection": "First projected candidate only, unit budget, control-transfer mismatch 0.03 or 0.10. Original per-job digests checked before extraction."
+  },
+  "updated_primary_sources": {
+    "previous_public_archive_sha256": "70fa3e08ea12d69764cea3fd741f95b69db6a0d238bbdae3529ee0616dc621d0",
+    "fallback_protocol_sha256": "83a077b162a3bc864be07a84a25e4bbbfc015f0f0b98c3b9266e572e1de0bc53",
+    "fallback_results_sha256": "ec0c2c1033c1460e96566ccd596717656a2fd606098dc34f26882152f0f6a18c",
+    "matched_gsc_protocol_sha256": "4151833843cd24f6ac42620b1c11e30fcb5ad45cd287267f2a9bb6b345caac42",
+    "matched_gsc_per_task_sha256": "1fffbc870d2a6117b6d360e050ccbdd052321f272cd782146b71cedb2254818f",
+    "figure4_task_csv_sha256": "7e305170eb5931329d77f70b6a4a1987cff3a513620f09f5b1c2b9983dba257a",
+    "figure4_reference_statistics_sha256": "03e354cad123db9d2cae6fc701aa35e9f26e008c08e738e003008cc43bb99f02",
+    "nominal_model_with_target_derivatives_sha256": "9c4cd84fa0a39648139e20be36507a3b056c86915e6a4f1ce788f4467161b142"
+  },
+  "historical_public_source": {
+    "commit": "a82f7ba6cbcfcf74e52f37107eabc34d5b7f9bf6",
+    "input_files_at_that_commit_sha256": {
+      "data/main_ccz.jsonl.gz": "fceba679a7a3445f1da655501d009ba9efdb261109c9e40f6253a1e63693e040",
+      "data/external_search_v2.jsonl.gz": "ca036203b923e3f07173f91c46c98367736428479a84dfdcbb82bc60f65a7419",
+      "data/archived_summary.json": "75ff859bc74cc211a35ebaa5234b0804e422fe266a756a06f7e6ddf02459762b",
+      "data/nominal_reference.json": "0c79c4e8e81bf67e530c290b9fd1a0e5e342682f3c3e0f66425f59f495d70780",
+      "model/geometry.npz": "eb5d5149aea8d929df3b3e0f7ee865556a3e52436e6c89efa479ab7ea638e4d2",
+      "model/public_model.npz": "f18f711b78771d75c9e296a43d9506c714935fb07751f77934a4e251b8865726",
+      "model/pulse_template.npz": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18"
+    }
   }
 }

@@ -3,54 +3,54 @@
     {
       "method": "GSC_style",
       "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.0066326257402491255,
-      "mean_gain": 6.557558463011759e-06,
-      "any_harm": 86,
+      "mean_loss": 0.006628882996107358,
+      "mean_gain": 1.0300302604779043e-05,
+      "any_harm": 78,
       "material_harm": 0,
       "deployments": 400,
-      "mean_shots": 256384.0,
-      "mean_calls": 301440.0,
-      "mean_settings": 4.0,
+      "mean_shots": 376384,
+      "mean_calls": 1501440,
+      "mean_settings": 4,
       "gain_interval": {
         "ci95": [
-          5.491676002130623e-06,
-          7.670684302852036e-06
+          8.648099771012088e-06,
+          1.1982611816688718e-05
         ]
       }
     },
     {
       "method": "ORBIT_style",
       "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.006639851008741903,
+      "mean_loss": 0.0066398510087419035,
       "mean_gain": -6.677100297663996e-07,
       "any_harm": 137,
       "material_harm": 36,
       "deployments": 260,
-      "mean_shots": 696384.0,
-      "mean_calls": 1421440.0,
-      "mean_settings": 4.0,
+      "mean_shots": 696384,
+      "mean_calls": 1421440,
+      "mean_settings": 4,
       "gain_interval": {
         "ci95": [
-          -1.5121374044856085e-06,
-          1.539949332996745e-07
+          -1.4823036882587322e-06,
+          1.58906402561678e-07
         ]
       }
     },
     {
       "method": "Proposed",
       "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.006628403279496489,
-      "mean_gain": 1.0780019215648751e-05,
+      "mean_loss": 0.006626930054922894,
+      "mean_gain": 1.2253243789242807e-05,
       "any_harm": 1,
       "material_harm": 0,
-      "deployments": 263,
-      "mean_shots": 376384.0,
-      "mean_calls": 1501440.0,
-      "mean_settings": 2.0,
+      "deployments": 325,
+      "mean_shots": 376384,
+      "mean_calls": 1501440,
+      "mean_settings": 2,
       "gain_interval": {
         "ci95": [
-          9.075845450129466e-06,
-          1.2538318863228348e-05
+          1.0667126415858069e-05,
+          1.3894591146241385e-05
         ]
       }
     },
@@ -62,13 +62,13 @@
       "any_harm": 136,
       "material_harm": 37,
       "deployments": 266,
-      "mean_shots": 696384.0,
-      "mean_calls": 1421440.0,
-      "mean_settings": 4.0,
+      "mean_shots": 696384,
+      "mean_calls": 1421440,
+      "mean_settings": 4,
       "gain_interval": {
         "ci95": [
-          -1.5458806172111704e-06,
-          -2.779632419836759e-07
+          -1.5467498066005087e-06,
+          -2.811912907813236e-07
         ]
       }
     }
@@ -76,33 +76,33 @@
   "paired": [
     {
       "baseline": "ORBIT_style",
-      "mean": -1.144772924541515e-05,
+      "mean": -1.2920953819009206e-05,
       "ci95": [
-        -1.3291634131580771e-05,
-        -9.658573506327047e-06
+        -1.4666101411399699e-05,
+        -1.1226185647462027e-05
       ],
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05
+      "holm_p": 2.999970000299997e-05
     },
     {
       "baseline": "GSC_style",
-      "mean": -4.222460752636991e-06,
+      "mean": -1.9529411844637635e-06,
       "ci95": [
-        -5.098842264809007e-06,
-        -3.379355951865032e-06
+        -2.370498461721167e-06,
+        -1.5391993091530073e-06
       ],
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05
+      "holm_p": 2.999970000299997e-05
     },
     {
       "baseline": "SVD_style",
-      "mean": -1.1681571228519261e-05,
+      "mean": -1.3154795802113317e-05,
       "ci95": [
-        -1.3618512548713672e-05,
-        -9.830246476268937e-06
+        -1.4967373199337386e-05,
+        -1.1408111555125446e-05
       ],
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05
+      "holm_p": 2.999970000299997e-05
     }
   ],
   "same_candidate_main": [
@@ -128,6 +128,10 @@
       "foregone_benefits": 56
     }
   ],
-  "unreported_test_raw_p": 0.15773842261577384,
-  "nominal_ideal_target_loss": 0.006628365854161267
+  "nominal_ideal_target_loss": 0.006628365854161267,
+  "candidate_selections": {
+    "first": 263,
+    "second": 62,
+    "hold": 75
+  }
 }

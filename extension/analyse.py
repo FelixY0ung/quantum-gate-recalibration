@@ -72,7 +72,7 @@ def fixed_candidate_replay():
         for t in tolerances:
             deploy = proxy_mean < 0 and details["quadratic_upper"] <= t and details["target_upper"] < 0
             if t == 1e-6:
-                assert deploy == row["deployed"]
+                assert deploy == row["policies"]["dual_guard"]["deploy"]
             gains[t].append(candidate_gain if deploy else 0.)
             if deploy:
                 deployed[t].add(key)

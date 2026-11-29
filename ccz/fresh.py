@@ -31,14 +31,21 @@ def regenerate(model, group):
         instrument = restricted.Instrument(model, drift, mismatch, seed, scene, 500 + stream,
                                            scale, initial)
         if name == 'Proposed':
-            correction, _ = restricted.main_method(instrument, model, phase)
+            correction, details = restricted.main_method(instrument, model, phase)
         elif name == 'GSC_style':
-            correction, _ = restricted.gsc(instrument, model)
+            correction, details = restricted.gsc(instrument, model)
         else:
             rng = np.random.default_rng(np.random.SeedSequence([seed, scene, stream, 2026102203]))
             correction, _ = restricted_search_v2.search(instrument, model, rng, name == 'SVD_style')
         after = target_loss(model.unitary(drift - correction, mismatch), model.target_unitary)
         reference = group['rows'][name]
+        if name == 'Proposed':
+            assert details['selected_candidate'] == reference['selected_candidate']
+            if 'fallback' in details:
+                check_fallback(details['fallback'], reference['fallback'])
+        elif name == 'GSC_style':
+            np.testing.assert_array_equal(details['templates'], reference['details']['templates'])
+            np.testing.assert_allclose(details['updates'], reference['details']['updates'], rtol=0, atol=1e-10)
         np.testing.assert_allclose([before, after], [reference['before'], reference['after']],
                                    rtol=0, atol=3e-11)
         np.testing.assert_allclose(model.basis.T @ correction, reference['correction'], rtol=0, atol=1e-10)
@@ -51,8 +58,21 @@ def regenerate(model, group):
         actual['per_setting_shots'] = {str(i): n for i, n in actual['per_setting_shots'].items()}
         if actual != reference['resources']:
             raise ValueError(f'{seed} {name}: resource ledger differs')
-        print(f"{seed} {group['scene']} {name}: {len(instrument.records)} matching histograms, "
+        stage = f" ({details['selected_candidate']})" if name == 'Proposed' else ''
+        print(f"{seed} {group['scene']} {name}{stage}: {len(instrument.records)} matching histograms, "
               f"gain {before-after:.12g}", flush=True)
+
+
+def check_fallback(actual, reference):
+    np.testing.assert_allclose(actual['candidate'], reference['candidate'], rtol=0, atol=1e-10)
+    for key in ('channel_mean', 'channel_upper'):
+        np.testing.assert_allclose(actual[key], reference[key], rtol=0, atol=2e-12)
+    assert actual['pass_channel'] == reference['pass_channel']
+    assert actual['pass_both'] == reference['pass_both']
+    if reference['target_upper'] is None:
+        assert actual['target_upper'] is None
+    else:
+        np.testing.assert_allclose(actual['target_upper'], reference['target_upper'], rtol=0, atol=2e-11)
 
 
 def main():

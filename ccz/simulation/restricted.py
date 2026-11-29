@@ -7,6 +7,7 @@ from numba import njit
 from functools import lru_cache
 import common
 import kernel_control_v2 as v2
+from target_fallback import channel_check, fallback_candidate, nominal_coefficients
 from fast_channel import rotate,noise
 CHUNK=10000
 G=None
@@ -100,11 +101,24 @@ def design(scale):
     assert led.can(ix,x[ix]);return ix,x[ix]
 
 def main_method(ins,model,phase):
-    ix,bs=design(ins.ledger.scale);ins.joint(np.zeros(model.dimension),ix,bs)
-    mean,P=posterior(phase,ins.records)
-    d=v2.decide(model,model.basis,mean,P,ix)
-    return d.correction,{'mean':mean,'covariance':P,'candidate':model.basis.T@d.candidate,'action':d.action,
-        'target_upper':d.target_change_upper,'target_mean':d.target_change_mean,'target_sd':d.target_change_sd,'quadratic_upper':d.quadratic_risk_upper}
+    ix, batches = design(ins.ledger.scale)
+    ins.joint(np.zeros(model.dimension), ix, batches)
+    mean, cov = posterior(phase, ins.records)
+    first = v2.decide(model, model.basis, mean, cov, ix)
+    if first.action == 'deploy':
+        return first.correction, {'selected_candidate': 'first'}
+    coeff = fallback_candidate(mean, cov)
+    _, _, weight = nominal_coefficients()
+    change, upper, passed = channel_check(mean, cov, coeff, weight)
+    candidate = model.basis @ coeff
+    target_upper = None
+    if passed:
+        _, _, target_upper = v2.target_screen(model, model.basis, mean, cov, candidate)
+    deploy = passed and target_upper < 0.0
+    details = {'candidate': coeff, 'channel_mean': change, 'channel_upper': upper,
+               'pass_channel': passed, 'pass_both': deploy, 'target_upper': target_upper}
+    return (candidate if deploy else np.zeros(model.dimension)), {
+        'selected_candidate': 'second' if deploy else 'hold', 'fallback': details}
 
 @lru_cache(maxsize=1)
 def search_settings():
@@ -123,7 +137,7 @@ def search_settings():
 
 @lru_cache(maxsize=1)
 def gsc_settings():
-    g=geometry();allowed=np.flatnonzero(g['depth']==1)
+    g=geometry();allowed=np.flatnonzero(g['depth']==4)
     rows=g['response'][allowed,:,:6];whitened=np.linalg.solve(np.linalg.cholesky(g['covariance'][allowed]),rows)
     flat=whitened.reshape(-1,6);_,_,p=qr(flat.T,pivoting=True,mode='economic')
     chosen=list(dict.fromkeys(int(allowed[i//7]) for i in p))[:4]
@@ -134,14 +148,19 @@ def gsc_settings():
     return np.array(chosen)
 
 def gsc(ins,model):
-    g=geometry();ix=gsc_settings();correction=np.zeros(model.dimension);H=g['response'][ix,:,:6].reshape(-1,6)
-    count=0;batch=max(1,min(6,int(6*ins.ledger.scale)))
-    for _ in range(4):
-        if not ins.ledger.can(ix,batch):break
-        y=ins.joint(correction,ix,batch).reshape(-1)-g['means'][ix].reshape(-1)
-        delta=np.linalg.solve(H.T@H+.1*np.eye(6),H.T@y)
-        correction=common.clip_correction(correction+.7*(model.basis[:,:6]@delta));count+=1
-    return correction,{'action':'deploy' if count else 'budget_stop','iterations':count,'templates':ix,'rank':int(np.linalg.matrix_rank(H))}
+    g = geometry()
+    ix = gsc_settings()
+    response = g['response'][ix, :, :6].reshape(-1, 6)
+    nominal = g['means'][ix].reshape(-1)
+    correction = np.zeros(model.dimension)
+    updates = []
+    for batches in (6, 3):
+        observed = ins.joint(correction, ix, batches).reshape(-1)
+        delta = np.linalg.solve(response.T @ response + 0.1 * np.eye(6),
+                                response.T @ (observed - nominal))
+        correction = common.clip_correction(correction + 0.7 * (model.basis[:, :6] @ delta))
+        updates.append(model.basis.T @ correction)
+    return correction, {'templates': ix, 'updates': updates}
 
 def phase_observation(model,ch,theta,seed,scene):
     from waveform_plant import probe
