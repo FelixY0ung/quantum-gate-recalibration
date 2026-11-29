@@ -11,6 +11,8 @@ The experiment varied a single scale of the deployed native CZ pulse. The contro
 | platform_mean, platform_se | Mean of the platform-returned probabilities and sample standard deviation divided by the square root of the submission count. |
 | platform_below_0_95 | Number of submissions with a platform-returned correct-output probability strictly below 0.95. |
 
-The scan ranked candidates by platform mean on branch 1. The raw-count frequency has two maxima. Validation used three new submissions per branch and setting. The group statistics recover the plotted means, error bars, and the below-threshold count. Individual markers and the provider's probability-processing algorithm cannot be reconstructed from group statistics. This test measures a branch-conditioned output probability. It does not estimate CZ process fidelity.
+The selection scan ranked four amplitudes by their mean platform-reported probability on branch 1 and selected scale 1.00. The subsequent validation compared scales 0.84 and 1.00 on both branches using three new 150-shot submissions per branch and scale. The acceptance threshold applies to the corrected mean on each branch. These means were 0.9838 and 0.9765, both above 0.95. The pooled raw correct-output counts rose from 397/450 to 431/450 on branch 0 and from 347/450 to 414/450 on branch 1.
+
+The aggregate table provides the means and standard errors plotted in Fig. 6, as well as the number of individual submissions below 0.95. The plotted individual markers require the submission-level records. The separate qubit-pair checks discussed in the manuscript are outside this nine-row analysis.
 
 The schema describes nine aggregate rows for 22 submissions. The program runs offline and requires no device job identifiers or measurement-level logs.

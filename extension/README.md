@@ -2,6 +2,8 @@
 
 Run `python -B extension/analyse.py --out ../results/extension` from the repository root. The command recreates Fig. 4(d,e) as `drift_amplitude_scan.pdf` and writes `scan_cells.csv` and `tolerance_replay.csv`. Omit `--out` for the numerical checks alone.
 
+At random drift of norm 0.03, the 12-seed mean net gain is 4.32 × 10⁻⁶ at nominal dissipation, 4.84 × 10⁻⁶ when only physical amplitude damping is doubled, and 6.49 × 10⁻⁶ when only physical pure dephasing is doubled. These scans use the projected candidate alone.
+
 `scan_tasks.csv` contains the simulated pulse-level scores for 168 tasks with seeds 9812401–9812412. The 144 drift-scan tasks cover four normalized norms (0.01, 0.03, 0.06 and 0.10), three directions and 12 shared seeds. Random directions vary with the seed. Each blind-direction sign uses one fixed physical direction, with a new boundary offset and measurement draw for each seed. The nominal dimensionless rates are 0.002 for both amplitude damping and pure dephasing. The remaining 24 tasks double each physical rate separately for random directions at norm 0.03, with the controller held at the nominal rates.
 
 Panel (d) averages the per-task ratios `choi_residual / choi_signal`. These quantities are the Frobenius norms of the linearization error and the full simulated change in the normalized Choi matrix. The one-rate tests use only the target losses and have empty Choi fields. Panel (e) subtracts the independently propagated nominal-pulse target loss, 0.006628365854286278, from the mean deployed loss. Each deployed loss is the candidate loss on an update and the original loss on a hold. Both panels reproduce the archived simulation outcomes.

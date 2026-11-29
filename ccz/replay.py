@@ -18,8 +18,9 @@ sys.path.insert(0, str(DATA.parent / 'simulation'))
 from target_fallback import channel_check, fallback_candidate, nominal_coefficients
 from waveform_plant import probe
 
+# Manuscript display order. METHODS retains the bootstrap stream IDs used in the archive.
 LABELS = {'Proposed': 'Our method', 'ORBIT_style': 'ORBIT adaptation',
-          'GSC_style': 'GSC adaptation', 'SVD_style': 'SVD adaptation'}
+          'SVD_style': 'SVD adaptation', 'GSC_style': 'GSC adaptation'}
 
 
 def interval(seed_values, rng):
@@ -57,7 +58,8 @@ def audit_resources(method, row, geom, design):
     if method == 'Proposed':
         assert ledger['pulse_queries'] == 1 and len(row['records']) == 2
         assert all(design[int(i)] * 10000 == n for i, n in counts.items())
-        return
+        assert all(geom['depth'][int(i)] == 4 for i in counts)
+        return (1, len(counts), 4, ' and '.join(str(n) for n in sorted(counts.values())), 0, 0)
     fields = row['details']
     settings = len(counts)
     assert settings == 4
@@ -202,6 +204,15 @@ def run(out):
         design = allocate({k: library[k] for k in ('depth', 'prep', 'analysis', 'fisher', 'W', 'F0')})
         np.testing.assert_array_equal(design, library['C_batches'])
         assert sorted(design[design > 0]) == [14, 22]
+    # Section III.C, six physical coordinates and one boundary coordinate.
+    with np.load(DATA.parent / 'model' / 'public_model.npz') as model:
+        gate = model['open_gate_factor']
+    joint = np.vstack([geom['A'], *geom['response'][design > 0]])
+    for label, response, expected in [('original', geom['A'], (2, 5)), ('joint', joint, (7, 0))]:
+        rank = int(np.linalg.matrix_rank(response))
+        hidden = int(np.linalg.matrix_rank(np.vstack([response, gate]))) - rank
+        assert (rank, hidden) == expected
+        print(f'{label} diagnostics: rank {rank}, unresolved gate-response rank {hidden}')
     rows = defaultdict(list)
     public_tasks = []
     protocols = defaultdict(set)
@@ -209,10 +220,10 @@ def run(out):
     branches = Counter()
     for group in canonical_groups():
         branches[replay_decision(group, geom)] += 1
-        for method, record in group['rows'].items():
+        for method in LABELS:
+            record = group['rows'][method]
             resources = audit_resources(method, record, geom, design)
-            if resources:
-                protocols[method].add(resources)
+            protocols[method].add(resources)
             before, after = record['before'], record['after']
             assert before - after == record['gain']
             assert (after > before) == record['any_harm']
@@ -236,7 +247,8 @@ def run(out):
     plot = {'tasks': sum(branches.values()), 'methods': [], 'paired': []}
     losses = {}
     # canonical_groups orders physical seed first, then scene (natural, mixed_boundary).
-    for method, samples in rows.items():
+    for method in LABELS:
+        samples = rows[method]
         before, after, settings, shots, calls, deployed = np.array(samples).T
         losses[method] = after
         gain = before - after
@@ -258,7 +270,7 @@ def run(out):
         plot['methods'].append(dict(method=method, mean_gain=gain.mean(), gain_ci95=limits, harms=harms, material=material))
     pairs = []
     # Bootstrap and sign test use successive draws from the stream assigned to each external comparison.
-    for baseline, seed in [('ORBIT_style', 2026113101), ('GSC_style', 2026113100), ('SVD_style', 2026113102)]:
+    for baseline, seed in [('ORBIT_style', 2026113101), ('SVD_style', 2026113102), ('GSC_style', 2026113100)]:
         difference = (losses['Proposed'] - losses[baseline]).reshape(-1, 2).mean(1)
         rng = np.random.default_rng(seed)
         lo, hi = interval(difference, rng)
@@ -284,14 +296,13 @@ def run(out):
         assert all(value == ref[key] for key, value in score.items())
         policy_rows.append(score)
     schedule = []
-    for m in ('ORBIT_style','SVD_style','GSC_style'):
+    for m, result in zip(LABELS, tables, strict=True):
         assert len(protocols[m]) == 1
-        schedule.append(dict(method=LABELS[m], **dict(zip(
+        schedule.append(dict(method=LABELS[m], mean_gain_times_1e6=result['mean_gain_times_1e6'],
+                             any_increase=result['any_increase'], tasks=result['tasks'], **dict(zip(
             ('queries','settings','depth','shots_per_setting_per_query','SPSA_pairs','independent_finalists'),
             next(iter(protocols[m]))))))
     out.mkdir(exist_ok=True, parents=True)
-    tables.sort(key=lambda r:list(LABELS.values()).index(r['method']))
-    plot['methods'].sort(key=lambda r:METHODS.index(r['method']))
     # The same 200 seeds and two boundary scenes under each transfer mismatch.
     transfer = defaultdict(dict)
     with (DATA / 'control_transfer.csv').open(newline='', encoding='utf8') as stream:

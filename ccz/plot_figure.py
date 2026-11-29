@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image
 
 
-LABELS = ("Our method", "ORBIT", "GSC", "SVD")
-COLORS = ("#245e9b", "#c47a43", "#418568", "#7b8795")
-MARKERS = ("D", "o", "s", "v")
+LABELS = ("Our method", "ORBIT", "SVD", "GSC")
+COLORS = ("#245e9b", "#c47a43", "#7b8795", "#418568")
+MARKERS = ("D", "o", "v", "s")
 
 
 def render(data, out):

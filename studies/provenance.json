@@ -164,5 +164,27 @@
         "sha256": "80013b00755ce39e24a7add184a2f83ff78da60c3e6b6abff74409b4711284d9"
       }
     ]
+  },
+  {
+    "file": "data/unitary_ccz_responses.npz",
+    "derivation": "Zero-dissipation CCZ reference. J is the cached 63-by-252 endpoint Jacobian multiplied columnwise by its frozen parameter scales. R is the analytic phase Jacobian in the 63 Lie coordinates plus the boundary coordinate. A = [R[:, :63] @ J, R[:, -1]] and B = [J, 0]. The singular values above the reference tolerance agree with the 62 values in the archived structural result.",
+    "sources": [
+      {
+        "path": "experiments/PRA_A_kernel_space_recalibration/studies/legacy_remaining_results/A_supplement/paper_A_do_lar_ccz_template_cache.npz",
+        "sha256": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18"
+      },
+      {
+        "path": "experiments/common/legacy_simulation/paper_A_observation_completion.py",
+        "sha256": "d68a526fd0bd9d0ec56bd4130c38163a2ac0d152631891b84dd87b7137204d03"
+      },
+      {
+        "path": "experiments/common/legacy_simulation/paper_A_observation_selection_round4.py",
+        "sha256": "0b18443823e25381a27ad933c239ee97d2b99855d57a95145822a043656ff236"
+      },
+      {
+        "path": "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/observation_selection_round4_20260918/final/observation_selection_results.json",
+        "sha256": "02687113605d32dde4a08c57d56f94521322cc9cd7fef857ad20637d6cebedac"
+      }
+    ]
   }
 ]

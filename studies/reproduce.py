@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 SINGLE = HERE / "single_qubit" / "data"
 KINDS = ("kernel_qr", "full_response_qr", "gate_weighted")
+SHOTS_PER_BATCH = 10_000
 
 
 def read_json(path):
@@ -46,14 +47,25 @@ def check_gates():
                 for r in witness["nullspace_rows"]:
                     expected = (r["amplitude"] * gate_norm)**2 / 8
                     np.testing.assert_allclose(expected, r["quadratic_prediction"], rtol=1e-10)
-                curves = posterior_curves(geometry)
+                curves, endpoints = posterior_curves(geometry)
     assert [r["hidden_rank"] for r in ranks.values()] == [251, 6]
     assert all(r["diagnostic_rank"] == 2 for r in ranks.values())
-    np.testing.assert_allclose([curves[k][4] for k in KINDS], [0.5864, 0.5763, 0.4110], atol=5e-5, rtol=0)
+    with np.load(DATA / "unitary_ccz_responses.npz", allow_pickle=False) as reference:
+        a, b = reference["A"], reference["B"]
+        # The zero-dissipation study uses a Lie-coordinate gate Jacobian and a fixed rank tolerance.
+        spectrum = np.linalg.svd(b @ null_space(a), compute_uv=False)
+        ranks["unitary_ccz"] = {"diagnostic_rank": int(np.linalg.matrix_rank(a, tol=1e-9)),
+                                "hidden_rank": int(np.count_nonzero(spectrum > 1e-9))}
+    assert ranks["unitary_ccz"] == {"diagnostic_rank": 2, "hidden_rank": 62}
+    for kind, setting_count in zip(KINDS, (8, 8, 4)):
+        endpoint = endpoints[kind]
+        assert endpoint["settings"] == setting_count and endpoint["batches"] == 36
+        assert endpoint["supplemental_shots"] == 360_000 and endpoint["ccz_calls"] == 1_440_000
+    np.testing.assert_allclose([curves[k][-1] for k in KINDS], [0.437, 0.442, 0.411], atol=0.0005, rtol=0)
     rows = sorted(witness["nullspace_rows"], key=lambda r: r["amplitude"])
-    endpoints = {str(r["amplitude"]): r["nominal_channel_distance"] for r in (rows[0], rows[-1])}
-    return witness, ccz_spectrum, curves, {"ranks": ranks, "witness_D0_at_endpoints": endpoints,
-                                           "normalized_variance": curves}
+    witness_distances = {str(r["amplitude"]): r["nominal_channel_distance"] for r in (rows[0], rows[-1])}
+    return witness, ccz_spectrum, curves, {"ranks": ranks, "witness_D0_at_endpoints": witness_distances,
+                                           "normalized_variance": curves, "design_endpoints": endpoints}
 
 
 def posterior_curves(geometry):
@@ -73,14 +85,20 @@ def posterior_curves(geometry):
     responses, covariances = geometry["response"], geometry["covariance"]
     phi0 = variance([], [])
     curves = {}
+    endpoints = {}
+    depths = np.array([int(row["depth"]) for row in settings])
     for kind in KINDS:
         shots = np.array([int(row[kind + "_shots"]) for row in settings])
+        assert np.all(shots >= 0) and np.all(shots % SHOTS_PER_BATCH == 0)
         support = np.flatnonzero(shots)
         curves[kind] = [1.0]
         for n in range(1, len(support) + 1):
             indices = support[:n]
             curves[kind].append(float(variance(indices, shots[indices]) / phi0))
-    return curves
+        endpoints[kind] = {"settings": len(support), "batches": int(shots.sum() // SHOTS_PER_BATCH),
+                           "supplemental_shots": int(shots.sum()), "ccz_calls": int(shots @ depths),
+                           "normalized_variance": curves[kind][-1]}
+    return curves, endpoints
 
 
 def mechanism():
@@ -181,6 +199,7 @@ def count_study(replay_dir=None):
     model = finite.Model(**reference["known_model"])
     groups = defaultdict(list)
     seen = set()
+    harmful_updates = []
     if replay_dir:
         regenerated = {}
         for line in (replay_dir / "counts.jsonl").read_text(encoding="utf-8").splitlines():
@@ -212,9 +231,16 @@ def count_study(replay_dir=None):
             gain = float(finite.loss(theta, model.eta) - finite.loss(theta - [0., 0., s], model.eta))
             inside = bool(abs(k / n - finite.probability(theta, model.eta)) <= eps)
             assert not (inside and s > 0 and gain < -1e-12)
+            if gain < -1e-14:
+                harmful_updates.append({"scenario": scenario, "shots": n, "repetition": key[2],
+                                        "success_count": k, "truth_in_interval": inside, "loss_increase": -gain})
             groups[scenario, n].append({"s": s, "actual_gain": gain, "certified_gain": max(0., -upper),
                                         "truth_in_interval": inside})
     assert len(groups) == 20 and len(seen) == 10240
+    assert len(harmful_updates) == 1
+    event = harmful_updates[0]
+    assert event["scenario"] == "zero_drift" and event["shots"] == 1024 and not event["truth_in_interval"]
+    np.testing.assert_allclose(event["loss_increase"], 2.97483e-5, rtol=2e-6, atol=0)
     if replay_dir and regenerated:
         raise ValueError("Extra count records in regenerated output")
     summary = {}
@@ -224,7 +250,13 @@ def count_study(replay_dir=None):
         for key, value in result.items():
             np.testing.assert_allclose(value, reference["summary"][scenario][str(n)][key], atol=2e-14)
         summary.setdefault(scenario, {})[n] = result
-    return summary
+    theta = np.array(reference["states_for_generation_and_scoring"]["positive_axis"])
+    margin = finite.probability(theta, model.eta) - 0.5 - model.intrinsic_threshold
+    assert margin > 0
+    # Eq. (36) requires a strict inequality for the standard Hoeffding width.
+    threshold = int(np.floor(2 * np.log(2 / model.delta) / margin**2)) + 1
+    assert threshold == 4982
+    return summary, harmful_updates, threshold
 
 
 def plots(out, witness, spectrum, curves, paired, reference, finite_results, threshold):
@@ -260,13 +292,18 @@ def plots(out, witness, spectrum, curves, paired, reference, finite_results, thr
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(9, 3.8), layout="constrained")
     modes = np.arange(1, len(spectrum) + 1)
     ax.semilogy(modes, spectrum, color="tab:blue")
-    ax.set(xlabel="Hidden-mode index", ylabel="Singular value")
+    ax.set(xlabel="Blind-mode index", ylabel=r"Singular value of $\sqrt{D/2}\,BN$",
+           title="(a) CCZ blind-response spectrum", xlim=(1, len(spectrum)),
+           xticks=(1, 64, 128, 192, len(spectrum)))
     cx = ax.twinx()
     cx.plot(modes, np.cumsum(spectrum**2) / np.sum(spectrum**2), "k--")
-    cx.set_ylabel("Cumulative squared spectral weight")
-    for kind, y in curves.items():
-        bx.plot(range(len(y)), y, "o-", label=kind.replace("_", " "))
-    bx.set(xlabel="Supplemental settings", ylabel="Normalized posterior gate variance")
+    cx.set(ylabel="Cumulative squared spectral weight", ylim=(0, 1.03), yticks=(0, 0.5, 1))
+    for kind, label, style, color in zip(KINDS, ("Kernel QR", "Full-response QR", "Gate-weighted design"),
+                                         ("o--", "s:", "D-"), ("tab:orange", "seagreen", "tab:blue")):
+        y = curves[kind]
+        bx.plot(range(len(y)), y, style, color=color, markerfacecolor="white", label=label)
+    bx.set(xlabel="Number of supplemental settings", ylabel="Normalized posterior gate-response variance",
+           title="(b) CCZ supplemental information")
     bx.legend(fontsize=8)
     fig.savefig(out / "figure2_design.png", dpi=160)
     plt.close(fig)
@@ -292,9 +329,11 @@ def plots(out, witness, spectrum, curves, paired, reference, finite_results, thr
                 "o-", label=scenario.replace("_", " "))
     for field, label in (("mean_gain_all_tasks", "Actual gain"), ("mean_certified_gain_all_tasks", "Certified gain")):
         bx.plot(budgets, [finite_results["positive_axis"][n][field] * 1e3 for n in budgets], "o-", label=label)
+    ax.set_title("(a) Retaining observed information")
+    bx.set_title("(b) Positive-axis drift")
     for panel, y_label in ((ax, "Acceptance fraction"), (bx, "Mean gain (units of 1e-3)")):
         panel.axhline(0, color=".4", linestyle=":", label="Whole-prior guard")
-        panel.axvline(threshold, color=".5", linestyle="--")
+        panel.axvline(threshold, color=".5", linestyle="--", label=f"Positive-axis budget ({threshold:,})")
         panel.set(xscale="log", xlabel="Shots per task", ylabel=y_label, xticks=budgets, xticklabels=budgets)
         panel.legend(fontsize=8)
     fig.savefig(out / "figure5_counts.png", dpi=160)
@@ -309,21 +348,20 @@ def main():
     witness, spectrum, curves, geometry_summary = check_gates()
     paired, ref, mechanism_summary = mechanism()
     table = table1()
-    counts = count_study(args.replay_dir)
-    threshold = int(np.ceil(read_json(SINGLE / "witness.json")["sufficient_n_for_acceptance_on_coverage_event"]))
-    assert threshold == 4982
+    counts, harmful_updates, threshold = count_study(args.replay_dir)
     np.testing.assert_allclose(np.array(table["three_qubit_ccz"]["CI95"]) * 1e6,
                                [-0.3643, -0.2138], atol=0.00005, rtol=0)
     np.testing.assert_allclose(np.array(table["two_qubit_cz"]["CI95"]) * 1e6,
                                [-271.8, -234.5], atol=0.05, rtol=0)
     assert table["three_qubit_ccz"]["QR_increases_over_1e-6_D0_and_target_loss"] == [2, 71]
     result = {"geometry": geometry_summary, "mechanism": mechanism_summary, "table1": table,
-              "single_qubit": counts, "single_qubit_sufficient_budget": threshold}
+              "single_qubit": counts, "single_qubit_sufficient_budget": threshold,
+              "single_qubit_harmful_updates": harmful_updates}
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "study_summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         plots(args.out, witness, spectrum, curves, paired, ref, counts, threshold)
-    print("Verified two hidden ranks, three designs, 104 mechanism tasks, three Table I rows and 10,240 count draws.")
+    print("Verified three hidden ranks, three designs, 104 mechanism tasks, three Table I rows and 10,240 count draws.")
 
 
 if __name__ == "__main__":

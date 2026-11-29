@@ -1,6 +1,5 @@
 """Recalculate Fig. 6 CZ selection and validation from an authorized aggregate CSV."""
 import argparse
-from collections import defaultdict
 from csv import DictReader
 from pathlib import Path
 
@@ -20,21 +19,28 @@ def main():
     assert sum(int(row["total_shots"]) for row in rows) == 2800
     print(f"Selected scale {chosen['scale']} by platform mean {float(chosen['platform_mean']):.6f}.")
     print(f"Maximum pooled raw frequency {max(raw.values()):.3f} at scales {tied}.")
-    by_branch = defaultdict(dict)
+    validation = {}
     for row in rows:
         n = int(row["total_shots"])
         k = int(row["raw_successes"])
         assert n == int(row["submissions"]) * int(row["requested_per_submission"]) and 0 <= k <= n
         if row["stage"] == "validation":
-            by_branch[int(row["branch"])][float(row["scale"])] = row
+            key = (int(row["branch"]), float(row["scale"]))
+            assert key not in validation
+            assert int(row["submissions"]) == 3 and int(row["requested_per_submission"]) == 150
+            validation[key] = row
+    assert set(validation) == {(branch, scale) for branch in (0, 1) for scale in (0.84, 1.00)}
     for branch in [0, 1]:
-        before, after = (by_branch[branch][scale] for scale in (0.84, 1.00))
+        before, after = (validation[branch, scale] for scale in (0.84, 1.00))
+        corrected_mean = float(after["platform_mean"])
         print(f"Independent validation b={branch}: raw {before['raw_successes']}/{before['total_shots']}"
               f" -> {after['raw_successes']}/{after['total_shots']}; platform means"
               f" {float(before['platform_mean']):.4f} -> {float(after['platform_mean']):.4f}.")
-        assert float(after["platform_mean"]) > float(before["platform_mean"])
+        assert corrected_mean > float(before["platform_mean"])
+        assert corrected_mean >= 0.95, f"Corrected branch {branch} misses the minimum platform mean."
         assert int(after["raw_successes"]) > int(before["raw_successes"])
-    assert int(by_branch[1][1.0]["platform_below_0_95"]) == 1
+    print("Both corrected branches meet the 0.95 minimum mean platform probability.")
+    assert int(validation[1, 1.0]["platform_below_0_95"]) == 1
 
 
 if __name__ == "__main__":

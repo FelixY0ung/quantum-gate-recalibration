@@ -1,6 +1,6 @@
 # Quantum-gate recalibration through measurements targeted at diagnostic blind spots
 
-Code, simulation data and Lean proofs for the manuscript. The CCZ comparison includes the proposed controller and the ORBIT, GSC and SVD adaptations. [中文使用说明](README_zh.md)
+Code, simulation data and Lean proofs for the manuscript. The method selects measurements that resolve gate changes hidden from the original diagnostics, then uses the combined measurements to choose a feasible pulse correction. [中文使用说明](README_zh.md)
 
 ## Reproduce the figures and tables
 
@@ -17,9 +17,9 @@ python -B extension/analyse.py --out ../results/extension
 | Paper result | Data, code and scope |
 | --- | --- |
 | Figs. 1(b–d), 2 and 3, Table I | [Open-model studies](studies/README.md) reproduce the numerical witnesses, measurement-design curves and internal comparisons. Fig. 1(a) illustrates the workflow. |
-| Fig. 4(a–c), Tables II–III | [CCZ replay](ccz/README.md) reconstructs all four methods on 400 tasks from 200 physical seeds. Mean net gains for the two-candidate method and resource-matched GSC are 12.253 and 10.300 in units of `10^-6`. The three paired tests form one Holm family. |
+| Fig. 4(a–c), Tables II–III | [CCZ replay](ccz/README.md) reconstructs the results and resource use of our method, ORBIT, SVD and GSC on the same 400 tasks. Mean reductions in target loss are 12.253, −0.668, −0.902 and 10.300 in units of `10^-6`, respectively. Our method uses two supplemental settings, each adaptation uses four, and our method ties for the fewest supplemental shots. |
 | Fig. 4(d,e) and the drift, dissipation and tolerance checks | [Drift-scan analysis](extension/README.md) regenerates the two panels and evaluates four tolerances on the same 400 candidates. |
-| Fig. 5 | [Single-qubit study](studies/README.md) reproduces the finite-count corrections from 10,240 draws and checks the analytical witness. |
+| Fig. 5 | [Single-qubit study](studies/README.md) reproduces the amplitude selected from finite counts in 10,240 trials and checks the analytical witness and the positive-axis sufficient shot budget. |
 | Fig. 6 | [Native CZ analysis](hardware/README.md) gives the analysis program and the input schema. Reanalysis of device measurements requires access to the aggregate input. |
 | Propositions 1–3 | [Lean project](lean/README.md) identifies the statements, hypotheses and build commands. |
 
