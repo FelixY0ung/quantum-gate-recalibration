@@ -48,7 +48,8 @@ def render(data, out):
         low, high = min(low, lo), max(high, hi)
         b.errorbar(eff, i, xerr=[[eff - lo], [hi - eff]], fmt=MARKERS[i + 1], color=COLORS[i + 1],
                    ms=5.5, capsize=2.5, elinewidth=1.2)
-        ptext = r'$4.0\times10^{-5}$' if q['holm_p'] < .0001 else f"{q['holm_p']:.4f}"
+        mantissa, exponent = f"{q['holm_p']:.1e}".split('e')
+        ptext = rf'${mantissa}\times 10^{{{int(exponent)}}}$'
         b.text(.98, i, ptext, transform=b.get_yaxis_transform(), ha='right', va='center',
                fontsize=7.5, color='#435161')
     b.set_yticks(range(len(data['paired'])), LABELS[1:])

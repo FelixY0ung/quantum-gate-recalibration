@@ -25,7 +25,7 @@ def validity(ch):
 
 class CCZPlant(FastPlant):
     def __init__(self, subdivisions=1, rate_scale=1.):
-        super().__init__(subdivisions,'gauss3')
+        super().__init__(subdivisions)
         self.rate0*=rate_scale
         cache=np.load(CACHE); self.nominal=cache['nominal_params']; self.scales=cache['parameter_scales']
         rows=self.pulses['results'];waves=self.pulses['waveforms']

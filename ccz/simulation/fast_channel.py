@@ -48,29 +48,13 @@ def rotate(C,U):
             for col in range(k):C[a+8*b,col]=right[b,a*k+col]
     return C
 
-@njit(cache=False)
-def propagate(unitaries,durations,rate,subdivisions,coefficients):
-    channel=np.eye(64,dtype=np.complex128)
-    for j in range(len(durations)):
-        dt=durations[j]/subdivisions
-        for rep in range(subdivisions):
-            for stage in range(len(coefficients)):
-                channel=noise(channel,dt*coefficients[stage]/2,rate)
-                channel=rotate(channel,unitaries[j,stage])
-                channel=noise(channel,dt*coefficients[stage]/2,rate)
-    return channel
-
 class FastPlant(Plant):
-    def __init__(self,subdivisions=1,order=4):
+    def __init__(self,subdivisions=1):
         super().__init__();self.subdivisions=subdivisions
-        a=1/(2-2**(1/3))
-        self.coefficients=np.array([a,1-2*a,a]) if order==4 else np.array([1.])
-        if order=='suzuki5':
-            a=1/(4-4**(1/3));self.coefficients=np.array([a,a,1-4*a,a,a])
-        self.before=self.coefficients/2;self.after=self.coefficients/2
-        if order=='gauss3':
-            t=np.array([.5-np.sqrt(15)/10,.5,.5+np.sqrt(15)/10])
-            self.coefficients=np.diff(np.r_[0,t,1]);self.before=np.r_[0,5/18,4/9,5/18];self.after=np.zeros(4)
+        nodes = np.array([.5-np.sqrt(15)/10, .5, .5+np.sqrt(15)/10])
+        self.coefficients = np.diff(np.r_[0, nodes, 1])
+        self.before = np.array([0, 5/18, 4/9, 5/18])
+        self.after = np.zeros(4)
         self.pairs=np.array([(a,b) for a in range(8) for b in range(a+1,8)],dtype=np.int64)
         basis=np.zeros((64,64),complex)
         for a in range(8):basis[a+8*a,a]=1
@@ -78,14 +62,6 @@ class FastPlant(Plant):
             basis[a+8*b,8+k]=1/np.sqrt(2);basis[b+8*a,8+k]=1/np.sqrt(2)
             basis[a+8*b,36+k]=1j/np.sqrt(2);basis[b+8*a,36+k]=-1j/np.sqrt(2)
         self.real_basis=basis
-    def fast_channel(self,theta):
-        h=self.h0+np.einsum('k,mkij->mij',theta[:6],self.dh)
-        eigen,v=np.linalg.eigh(h)
-        phase=np.exp(-1j*eigen[:,None,:]*self.dt[:,None,None]/self.subdivisions*self.coefficients[None,:,None])
-        unitary=np.einsum('mij,msj,mkj->msik',v,phase,v.conj(),optimize=True)
-        real=propagate_real(np.ascontiguousarray(unitary),self.dt,self.rate0,self.subdivisions,self.before,self.after,self.pairs)
-        return self.real_basis@real@self.real_basis.conj().T
-
 @njit(cache=False)
 def real_rotation(U,pairs):
     T=np.empty((64,64),dtype=np.float64);root=np.sqrt(2.)

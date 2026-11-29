@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
 
-from common import base, physical_family_basis
+from common import base
 import kernel_control as v1
 
 FD_STEP = 0.001
@@ -47,12 +47,3 @@ def decide(model, basis, mean, covariance, selected):
         correction, action = np.zeros(model.dimension), "chance_stop"
     return DecisionV2(correction, candidate, action, initial.risk_upper,
                       change, sd, upper, selected, mean, covariance)
-
-
-def run(instrument, model):
-    family = physical_family_basis(model)
-    selected = v1.design_indices(model, family, "gate_risk")
-    diagnostic = instrument.phase_diagnostic(np.zeros(model.dimension), v1.PHASE_SHOTS)
-    pauli = instrument.pauli(np.zeros(model.dimension), selected, v1.PAULI_SHOTS)
-    basis, mean, covariance = v1.posterior(model, family, selected, diagnostic, pauli)
-    return decide(model, basis, mean, covariance, selected)

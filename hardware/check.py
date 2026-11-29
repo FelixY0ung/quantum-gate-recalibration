@@ -1,4 +1,4 @@
-"""Recalculate CZ selection and validation from the released group-level data."""
+"""Recalculate Fig. 6 CZ selection and validation from an authorized aggregate CSV."""
 import argparse
 from collections import defaultdict
 from csv import DictReader

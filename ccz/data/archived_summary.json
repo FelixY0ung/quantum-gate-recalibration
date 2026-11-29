@@ -1,234 +1,133 @@
 {
   "summary": [
     {
-      "variant": "main",
-      "method": "Bayesian",
-      "tasks": 400,
-      "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.0066286140046630275,
-      "mean_gain": 1.0569294049110334e-05,
-      "any_harm": 86,
-      "maximum_loss_increase": 6.520598651804654e-06,
-      "material_harm": 0,
-      "deployments": 400,
-      "mean_shots": 376384.0,
-      "mean_calls": 1501440.0,
-      "mean_settings": 8.0,
-      "gain_interval": {
-        "mean": 1.0569294049110334e-05,
-        "ci95": [
-          8.827627932786421e-06,
-          1.2381878714932058e-05
-        ],
-        "physical_seed_clusters": 200
-      }
-    },
-    {
-      "variant": "main",
       "method": "GSC_style",
-      "tasks": 400,
       "mean_before": 0.0066391832987121365,
       "mean_loss": 0.0066326257402491255,
       "mean_gain": 6.557558463011759e-06,
       "any_harm": 86,
-      "maximum_loss_increase": 8.283129649289123e-06,
       "material_harm": 0,
       "deployments": 400,
       "mean_shots": 256384.0,
       "mean_calls": 301440.0,
       "mean_settings": 4.0,
       "gain_interval": {
-        "mean": 6.557558463011759e-06,
         "ci95": [
           5.491676002130623e-06,
           7.670684302852036e-06
-        ],
-        "physical_seed_clusters": 200
+        ]
       }
     },
     {
-      "variant": "main",
       "method": "ORBIT_style",
-      "tasks": 400,
       "mean_before": 0.0066391832987121365,
       "mean_loss": 0.006639851008741903,
       "mean_gain": -6.677100297663996e-07,
       "any_harm": 137,
-      "maximum_loss_increase": 3.69545523652981e-05,
       "material_harm": 36,
       "deployments": 260,
       "mean_shots": 696384.0,
       "mean_calls": 1421440.0,
       "mean_settings": 4.0,
       "gain_interval": {
-        "mean": -6.677100297663996e-07,
         "ci95": [
           -1.5121374044856085e-06,
           1.539949332996745e-07
-        ],
-        "physical_seed_clusters": 200
+        ]
       }
     },
     {
-      "variant": "main",
       "method": "Proposed",
-      "tasks": 400,
       "mean_before": 0.0066391832987121365,
       "mean_loss": 0.006628403279496489,
       "mean_gain": 1.0780019215648751e-05,
       "any_harm": 1,
-      "maximum_loss_increase": 4.824925792235035e-09,
       "material_harm": 0,
       "deployments": 263,
       "mean_shots": 376384.0,
       "mean_calls": 1501440.0,
       "mean_settings": 2.0,
       "gain_interval": {
-        "mean": 1.0780019215648751e-05,
         "ci95": [
           9.075845450129466e-06,
           1.2538318863228348e-05
-        ],
-        "physical_seed_clusters": 200
-      },
-      "candidate_target_upper_empirical_coverage": 0.93
+        ]
+      }
     },
     {
-      "variant": "main",
       "method": "SVD_style",
-      "tasks": 400,
       "mean_before": 0.0066391832987121365,
       "mean_loss": 0.006640084850725008,
       "mean_gain": -9.015520128705101e-07,
       "any_harm": 136,
-      "maximum_loss_increase": 3.433046814849128e-05,
       "material_harm": 37,
       "deployments": 266,
       "mean_shots": 696384.0,
       "mean_calls": 1421440.0,
       "mean_settings": 4.0,
       "gain_interval": {
-        "mean": -9.015520128705101e-07,
         "ci95": [
           -1.5458806172111704e-06,
           -2.779632419836759e-07
-        ],
-        "physical_seed_clusters": 200
+        ]
       }
     }
   ],
   "paired": [
     {
-      "variant": "main",
       "baseline": "ORBIT_style",
-      "metric": "Proposed minus baseline ideal-target loss",
       "mean": -1.144772924541515e-05,
       "ci95": [
         -1.3291634131580771e-05,
         -9.658573506327047e-06
       ],
-      "physical_seed_clusters": 200,
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05,
-      "holm_05": true
+      "holm_p": 3.999960000399996e-05
     },
     {
-      "variant": "main",
       "baseline": "GSC_style",
-      "metric": "Proposed minus baseline ideal-target loss",
       "mean": -4.222460752636991e-06,
       "ci95": [
         -5.098842264809007e-06,
         -3.379355951865032e-06
       ],
-      "physical_seed_clusters": 200,
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05,
-      "holm_05": true
+      "holm_p": 3.999960000399996e-05
     },
     {
-      "variant": "main",
-      "baseline": "Bayesian",
-      "metric": "Proposed minus baseline ideal-target loss",
-      "mean": -2.1072516653841689e-07,
-      "ci95": [
-        -5.054717226661773e-07,
-        7.730607531455234e-08
-      ],
-      "physical_seed_clusters": 200,
-      "two_sided_sign_p": 0.15773842261577384,
-      "holm_p": 0.15773842261577384,
-      "holm_05": false
-    },
-    {
-      "variant": "main",
       "baseline": "SVD_style",
-      "metric": "Proposed minus baseline ideal-target loss",
       "mean": -1.1681571228519261e-05,
       "ci95": [
         -1.3618512548713672e-05,
         -9.830246476268937e-06
       ],
-      "physical_seed_clusters": 200,
       "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 3.999960000399996e-05,
-      "holm_05": true
+      "holm_p": 3.999960000399996e-05
     }
   ],
   "same_candidate_main": [
     {
       "policy": "raw",
-      "tasks": 400,
-      "mean_loss": 0.006628607166366156,
-      "mean_gain": 1.0576132345981037e-05,
       "harms": 82,
       "deployments": 400,
       "prevented_harms": 0,
-      "foregone_benefits": 0,
-      "gain_interval": {
-        "mean": 1.0576132345981037e-05,
-        "ci95": [
-          8.81977829562558e-06,
-          1.2394536427755086e-05
-        ],
-        "physical_seed_clusters": 200
-      }
+      "foregone_benefits": 0
     },
     {
       "policy": "channel_guard",
-      "tasks": 400,
-      "mean_loss": 0.006628607166366156,
-      "mean_gain": 1.0576132345981037e-05,
       "harms": 82,
       "deployments": 400,
       "prevented_harms": 0,
-      "foregone_benefits": 0,
-      "gain_interval": {
-        "mean": 1.0576132345981037e-05,
-        "ci95": [
-          8.81977829562558e-06,
-          1.2394536427755086e-05
-        ],
-        "physical_seed_clusters": 200
-      }
+      "foregone_benefits": 0
     },
     {
       "policy": "dual_guard",
-      "tasks": 400,
-      "mean_loss": 0.006628403279496489,
-      "mean_gain": 1.0780019215648751e-05,
       "harms": 1,
       "deployments": 263,
       "prevented_harms": 81,
-      "foregone_benefits": 56,
-      "gain_interval": {
-        "mean": 1.0780019215648751e-05,
-        "ci95": [
-          9.072106564577604e-06,
-          1.2564651322255758e-05
-        ],
-        "physical_seed_clusters": 200
-      }
+      "foregone_benefits": 56
     }
-  ]
+  ],
+  "unreported_test_raw_p": 0.15773842261577384,
+  "nominal_ideal_target_loss": 0.006628365854161267
 }

@@ -1,6 +1,7 @@
 """Verify the packaged files. Run with --strict on a fresh extraction."""
 import argparse
 import hashlib
+import os
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent
@@ -32,7 +33,14 @@ def main():
         if not path.is_file() or path.is_symlink() or digest(path) != expected:
             failures.append(name)
     if args.strict:
-        extras = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file()} - seen - {MANIFEST}
+        contents = set()
+        for directory, folders, files in os.walk(ROOT):
+            if Path(directory) == ROOT:
+                folders[:] = [folder for folder in folders if folder != ".git"]
+                files = [name for name in files if name != ".git"]
+            for name in files:
+                contents.add((Path(directory) / name).relative_to(ROOT).as_posix())
+        extras = contents - seen - {MANIFEST}
         failures.extend(f"additional file: {name}" for name in sorted(extras))
     if failures:
         raise SystemExit("\n".join(failures))

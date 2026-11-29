@@ -1,5 +1,5 @@
 """Shared finite-library instrument; no hidden truth exposed to controllers."""
-from env import *
+from env import MODEL
 import numpy as np
 from dataclasses import dataclass,field
 from scipy.linalg import qr
@@ -7,14 +7,12 @@ from numba import njit
 from functools import lru_cache
 import common
 import kernel_control_v2 as v2
-import kernel_control as v1
 from fast_channel import rotate,noise
-from full_plant import target_loss
 CHUNK=10000
 G=None
 def geometry():
     global G
-    if G is None:G=dict(np.load(LIMITED/'geometry.npz'))
+    if G is None:G=dict(np.load(MODEL/'geometry.npz'))
     return G
 
 @njit(cache=False)
@@ -87,22 +85,22 @@ class Instrument:
             self.records.append({'index':int(idx),'library_id':int(g['library_id'][idx]),'batches':int(batch),'histogram':hist,'probabilities':p,'correction':self.__model.basis.T@c})
         return np.array(observed)
 
-def posterior(phase,records,scale=1.,use_phase=True):
+def posterior(phase,records):
     g=geometry();F=np.linalg.inv(g['prior']);z=np.zeros(7)
-    if use_phase:F+=g['A'].T@np.linalg.solve(g['Rphase'],g['A']);z+=g['A'].T@np.linalg.solve(g['Rphase'],phase)
+    F+=g['A'].T@np.linalg.solve(g['Rphase'],g['A']);z+=g['A'].T@np.linalg.solve(g['Rphase'],phase)
     for r in records:
         i=r['index'];n=r['batches']*CHUNK;H=g['response'][i];R=g['covariance'][i]/n
         y=g['parity']@np.array(r['histogram'])/n-g['means'][i]+H@np.asarray(r['correction'])
         F+=H.T@np.linalg.solve(R,H);z+=H.T@np.linalg.solve(R,y)
     P=np.linalg.inv(F);return P@z,(P+P.T)/2
 
-def design(arm,scale):
-    g=geometry();x=np.floor(g[arm+'_batches']*scale+1e-9).astype(int)
+def design(scale):
+    g=geometry();x=np.floor(g['C_batches']*scale+1e-9).astype(int)
     ix=np.flatnonzero(x);led=Ledger(scale)
     assert led.can(ix,x[ix]);return ix,x[ix]
 
-def main_method(ins,model,phase,arm='C'):
-    ix,bs=design(arm,ins.ledger.scale);ins.joint(np.zeros(model.dimension),ix,bs)
+def main_method(ins,model,phase):
+    ix,bs=design(ins.ledger.scale);ins.joint(np.zeros(model.dimension),ix,bs)
     mean,P=posterior(phase,ins.records)
     d=v2.decide(model,model.basis,mean,P,ix)
     return d.correction,{'mean':mean,'covariance':P,'candidate':model.basis.T@d.candidate,'action':d.action,
@@ -144,34 +142,6 @@ def gsc(ins,model):
         delta=np.linalg.solve(H.T@H+.1*np.eye(6),H.T@y)
         correction=common.clip_correction(correction+.7*(model.basis[:,:6]@delta));count+=1
     return correction,{'action':'deploy' if count else 'budget_stop','iterations':count,'templates':ix,'rank':int(np.linalg.matrix_rank(H))}
-
-@lru_cache(maxsize=4)
-def bayes_schedule(scale):
-    # Covariance-only adaptive choices are data-independent in this fixed
-    # linear Gaussian model; caching the schedule preserves the algorithm.
-    g=geometry();P=np.linalg.inv(g['F0']);W=g['W'];led=Ledger(scale);schedule=[]
-    costs=np.vstack([np.ones(len(g['depth'])),g['depth'],g['prep'],g['analysis']])*CHUNK
-    while len(schedule)<144:
-        mask=np.all(costs<=(led.caps()-led.usage)[:,None]+1e-6,axis=0)
-        if len(led.per_setting)>=8:
-            support=np.zeros(len(mask),bool);support[list(led.per_setting)]=True;mask&=support
-        for i,n in led.per_setting.items():
-            if n+CHUNK>240000*scale:mask[i]=False
-        active=np.flatnonzero(mask)
-        if not len(active):break
-        future=np.linalg.inv(np.linalg.inv(P)[None]+CHUNK*g['fisher'][active])
-        gain=np.trace(W@P)-np.einsum('ij,nji->n',W,future)
-        charge=(np.vstack([np.ones(len(active)),g['depth'][active],g['prep'][active],g['analysis'][active]])/np.array([72,144,144,72])[:,None]).sum(0)
-        i=int(active[np.argmax(gain/charge)])
-        led.add([i],1);schedule.append(i);P=np.linalg.inv(np.linalg.inv(P)+CHUNK*g['fisher'][i])
-        if np.trace(W@P)<=1e-10:break
-    return tuple(schedule)
-
-def bayes(ins,model,phase):
-    g=geometry();schedule=bayes_schedule(ins.ledger.scale)
-    for i in schedule:ins.joint(np.zeros(model.dimension),[i],1)
-    mean,P=posterior(phase,ins.records)
-    return common.clip_correction(model.basis@mean),{'action':'deploy' if schedule else 'budget_stop','rounds':len(schedule),'mean':mean,'covariance':P,'gate_variance':np.trace(g['W']@P)}
 
 def phase_observation(model,ch,theta,seed,scene):
     from waveform_plant import probe

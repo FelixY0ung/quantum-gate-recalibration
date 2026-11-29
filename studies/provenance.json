@@ -1,7 +1,7 @@
 [
   {
     "file": "data/figure1_witness.json",
-    "derivation": "Deterministic propagation results including the physical blind direction and all boundary-control iterates.",
+    "derivation": "Diagnostic and gate responses along the blind direction and for the two boundary correction schemes.",
     "sources": [
       {
         "path": "papers/PRA/theory/full_experiment_open_migration_20261019/support/witness_results.json",
@@ -10,18 +10,8 @@
     ]
   },
   {
-    "file": "data/figure2_reference_curves.json",
-    "derivation": "Retained spectrum and normalized plotted ordinates for checking the independent matrix calculation.",
-    "sources": [
-      {
-        "path": "papers/PRA/research/constrained_original_layout_20261023/data/plot_arrays.json",
-        "sha256": "a5587840750f2685c4d09c4c02ae71713c6e69bd8a8e2e25ad5b99c212febf2e"
-      }
-    ]
-  },
-  {
     "file": "data/three_qubit_ccz_responses.npz",
-    "derivation": "Numeric derivative matrices for diagnostic and hidden ranks. Prior, weight, selected covariance/response blocks, settings and batch schedules for three recorded full-budget allocations.",
+    "derivation": "Diagnostic and gate derivative matrices; prior variances and noise matrices; response, covariance and original indices of the measured settings. Allocations appear in figure2_selected_settings.csv.",
     "sources": [
       {
         "path": "papers/PRA/research/constrained_full_experiments_20261022/configs/three_qubit_ccz_library.npz",
@@ -84,8 +74,8 @@
     ]
   },
   {
-    "file": "single_qubit/data/counts.jsonl",
-    "derivation": "Unchanged simulated finite-count record or reference output.",
+    "file": "single_qubit/data/counts.csv.gz",
+    "derivation": "Original case identifiers and observed binomial success counts; per-task scores and decisions are recomputed.",
     "sources": [
       {
         "path": "papers/PRA/versions/PRA-A_V05_open_constrained_finitecount_web_zh/source/reproduction/finite_count_results/counts.jsonl",

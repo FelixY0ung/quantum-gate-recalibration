@@ -1,4 +1,4 @@
-"""Reconstruct R17 Table II, Table III measurement schedules and Figure 4."""
+"""Reconstruct Tables II and III, Fig. 4(aâ€“c), and the fixed-candidate and mismatch results."""
 import argparse
 import csv
 import json
@@ -9,7 +9,8 @@ from pathlib import Path
 for key in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS'):
     os.environ[key] = '1'
 import numpy as np
-from records import DATA, METHODS, FAMILY, canonical_groups
+from allocation import allocate
+from records import DATA, METHODS, canonical_groups
 
 LABELS = {'Proposed': 'Our method', 'ORBIT_style': 'ORBIT adaptation',
           'GSC_style': 'GSC adaptation', 'SVD_style': 'SVD adaptation'}
@@ -82,6 +83,9 @@ def run(out):
     reference_pairs = {r['baseline']:r for r in archived['paired']}
     with np.load(DATA.parent / 'model' / 'geometry.npz') as library:
         geom = {k: library[k] for k in ('library_id', 'depth', 'prep', 'analysis')}
+        design = allocate({k: library[k] for k in ('depth', 'prep', 'analysis', 'fisher', 'W', 'F0')})
+        np.testing.assert_array_equal(design, library['C_batches'])
+        assert sorted(design[design > 0]) == [14, 22]
     rows = defaultdict(list)
     public_tasks = []
     protocols = defaultdict(set)
@@ -97,8 +101,7 @@ def run(out):
             assert (after - before > 1e-5) == record['material_harm']
             rows[method].append((before, after, record['resources']['settings'],
                                  record['shots'], record['calls'], record['deployed']))
-            if method in METHODS:
-                public_tasks.append(dict(seed=group['seed'], scene=group['scene'], method=LABELS[method],
+            public_tasks.append(dict(seed=group['seed'], scene=group['scene'], method=LABELS[method],
                                          loss_before=before, loss_after=after, gain=before-after,
                                          deployed=record['deployed'], supplemental_settings=record['resources']['settings'],
                                          total_shots=record['shots'], total_CCZ_calls=record['calls']))
@@ -120,8 +123,6 @@ def run(out):
         np.testing.assert_allclose([before.mean(), after.mean(), gain.mean(), *limits],
                                    [ref['mean_before'], ref['mean_loss'], ref['mean_gain'],
                                     *ref['gain_interval']['ci95']], rtol=0, atol=1e-14)
-        if method not in METHODS:
-            continue
         assert settings.min() == settings.max() and shots.min() == shots.max() and calls.min() == calls.max()
         harms, material = int((gain < 0).sum()), int((gain < -1e-5).sum())
         assert [harms,material,int(deployed.sum()),int(shots[0]),int(calls[0]),int(settings[0])] == [
@@ -132,21 +133,23 @@ def run(out):
                            mean_before=before.mean(), mean_after=after.mean()))
         plot['methods'].append(dict(method=method, mean_gain=gain.mean(), gain_ci95=limits, harms=harms, material=material))
     pairs = []
-    for i, baseline in enumerate(FAMILY):
+    # Use the streams assigned to these tests in the original four-test family.
+    for baseline, i in [('ORBIT_style', 0), ('GSC_style', 1), ('SVD_style', 3)]:
         difference = (losses['Proposed'] - losses[baseline]).reshape(-1, 2).mean(1)
         lo, hi = interval(difference, i + 1)
         pairs.append(dict(baseline=baseline, physical_seeds=len(difference), mean=difference.mean(),
                           ci95_low=lo, ci95_high=hi, raw_p=sign_p(difference,i)))
     last = 0.
-    for i, row in enumerate(sorted(pairs, key=lambda r: r['raw_p'])):
-        last = max(last, min(1., (len(FAMILY) - i) * row['raw_p']))
+    # Only the raw p-value of the unreported test enters the Holm calculation.
+    family = pairs + [{'raw_p': archived['unreported_test_raw_p']}]
+    for i, row in enumerate(sorted(family, key=lambda r: r['raw_p'])):
+        last = max(last, min(1., (len(family) - i) * row['raw_p']))
         row['holm_p'] = last
     for row in pairs:
         ref = reference_pairs[row['baseline']]
         np.testing.assert_allclose([row['mean'],row['ci95_low'],row['ci95_high'],row['raw_p'],row['holm_p']],
                                    [ref['mean'],*ref['ci95'],ref['two_sided_sign_p'],ref['holm_p']], rtol=0, atol=1e-14)
-        if row['baseline'] in METHODS:
-            plot['paired'].append(dict(baseline=row['baseline'],mean=row['mean'],
+        plot['paired'].append(dict(baseline=row['baseline'],mean=row['mean'],
                                        ci95=[row['ci95_low'],row['ci95_high']],holm_p=row['holm_p']))
     policy_rows = []
     for k, samples in policies.items():
@@ -166,6 +169,24 @@ def run(out):
     out.mkdir(exist_ok=True, parents=True)
     tables.sort(key=lambda r:list(LABELS.values()).index(r['method']))
     plot['methods'].sort(key=lambda r:METHODS.index(r['method']))
+    # The same 200 seeds and two boundary scenes under each transfer mismatch.
+    transfer = defaultdict(dict)
+    with (DATA / 'control_transfer.csv').open(newline='', encoding='utf8') as stream:
+        for row in csv.DictReader(stream):
+            level = float(row['mismatch'])
+            task = int(row['seed']), row['scene']
+            if task in transfer[level]:
+                raise ValueError(f'Duplicate mismatch task {level}, {task}')
+            transfer[level][task] = float(row['loss_before']) - float(row['loss_after'])
+    main_tasks = {(row['seed'], row['scene']) for row in public_tasks}
+    assert set(transfer) == {0.03, 0.10}
+    mismatch_rows = []
+    for level, expected_gain in [(0.03, 1.0753e-5), (0.10, 1.0951e-5)]:
+        assert set(transfer[level]) == main_tasks
+        gain = np.mean(list(transfer[level].values()))
+        np.testing.assert_allclose(gain, expected_gain, rtol=0, atol=0.5e-9)
+        mismatch_rows.append(dict(mismatch=level, tasks=len(main_tasks), mean_gain=gain))
+    write_csv(out/'control_transfer_means.csv', mismatch_rows)
     write_csv(out/'table_II.csv', tables)
     write_csv(out/'table_III.csv', schedule)
     write_csv(out/'paired.csv', pairs)

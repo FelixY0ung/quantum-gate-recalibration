@@ -51,25 +51,6 @@ class Plant:
             dissip.append(self.rate0*full)
         self.diss=np.array(dissip);self.identity=identity
         self.vtarget=self.target.reshape(-1,order='F')/np.sqrt(8)
-    def channel(self,theta):
-        h=self.h0+np.einsum('k,mkij->mij',theta[:6],self.dh)
-        diss=np.einsum('a,aij->ij',np.exp(theta[7:9]),self.diss)
-        total=np.eye(64,dtype=complex)
-        for ht,dt in zip(h,self.dt):
-            gen=-1j*(np.kron(self.identity,ht)-np.kron(ht.T,self.identity))+diss
-            total=expm(dt*gen)@total
-        return total
-    def choi(self,ch):
-        j=np.empty((64,64),complex)
-        for a in range(8):
-            for b in range(8):
-                e=np.zeros((8,8),complex);e[a,b]=1
-                j[a*8:(a+1)*8,b*8:(b+1)*8]=(ch@e.reshape(-1,order='F')).reshape(8,8,order='F')/8
-        return j
-    def score(self,ch):
-        j=self.choi(ch);loss=1-float(np.vdot(self.vtarget,j@self.vtarget).real)
-        return loss,{'choi_min_eigenvalue':float(np.linalg.eigvalsh((j+j.conj().T)/2).min()),
-          'tp_error':float(np.linalg.norm(np.trace(j.reshape(8,8,8,8),axis1=1,axis2=3)-np.eye(8)/8))}
     def coherence(self,ch,frame):
         states=np.zeros((2,8),complex);states[0,:2]=1/np.sqrt(2);states[1,6:]=1/np.sqrt(2)
         rho=np.einsum('si,sj->sij',states,states.conj());out=[]

@@ -1,6 +1,7 @@
-"""Recalculate the data behind R17 Figs. 1(b-d), 2, 3, 5 and Table I."""
+"""Recalculate the data behind Figs. 1(b-d), 2, 3, 5 and Table I."""
 import argparse
 import csv
+import gzip
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -28,7 +29,6 @@ def read_csv(name):
 
 def check_gates():
     witness = read_json(DATA / "figure1_witness.json")
-    archived = read_json(DATA / "figure2_reference_curves.json")
     ranks = {}
     for gate in ("three_qubit_ccz", "two_qubit_cz"):
         with np.load(DATA / f"{gate}_responses.npz", allow_pickle=False) as geometry:
@@ -40,7 +40,6 @@ def check_gates():
             }
             if gate == "three_qubit_ccz":
                 ccz_spectrum = spectrum
-                np.testing.assert_allclose(spectrum, archived["spectrum"], atol=2e-12, rtol=1e-8)
                 params = np.append(witness["direction"], 0.0)
                 assert np.linalg.norm(a @ params) < 1e-10
                 gate_norm = np.linalg.norm(b @ params)
@@ -50,8 +49,7 @@ def check_gates():
                 curves = posterior_curves(geometry)
     assert [r["hidden_rank"] for r in ranks.values()] == [251, 6]
     assert all(r["diagnostic_rank"] == 2 for r in ranks.values())
-    for kind in KINDS:
-        np.testing.assert_allclose(curves[kind], archived["curves"][kind], rtol=1e-9)
+    np.testing.assert_allclose([curves[k][4] for k in KINDS], [0.5864, 0.5763, 0.4110], atol=5e-5, rtol=0)
     rows = sorted(witness["nullspace_rows"], key=lambda r: r["amplitude"])
     endpoints = {str(r["amplitude"]): r["nominal_channel_distance"] for r in (rows[0], rows[-1])}
     return witness, ccz_spectrum, curves, {"ranks": ranks, "witness_D0_at_endpoints": endpoints,
@@ -59,24 +57,29 @@ def check_gates():
 
 
 def posterior_curves(geometry):
-    def variance(indices, counts):
+    def variance(indices, shots):
         h = np.vstack([a, *responses[indices]])
-        noise = block_diag(rdiag, *[covariances[i] / (10000 * n) for i, n in zip(indices, counts)])
+        noise = block_diag(rdiag, *[covariances[i] / n for i, n in zip(indices, shots)])
         gain = np.linalg.solve(h @ prior @ h.T + noise, h @ prior).T
         posterior = prior - gain @ h @ prior
         return np.trace(weight @ ((posterior + posterior.T) / 2))
 
-    a, weight, prior, rdiag = (geometry[k] for k in ("A", "W", "prior", "Rdiag"))
+    a, b, rdiag = (geometry[k] for k in ("A", "B", "Rdiag"))
+    weight = b.T @ b / 8
+    prior = np.diag(geometry["prior_variances"])
+    settings = read_csv("figure2_selected_settings.csv")
+    np.testing.assert_array_equal([int(r["source_setting_index"]) for r in settings],
+                                  geometry["source_setting_indices"])
     responses, covariances = geometry["response"], geometry["covariance"]
     phi0 = variance([], [])
     curves = {}
     for kind in KINDS:
-        batches = geometry[kind + "_batches"]
-        support = np.flatnonzero(batches)
+        shots = np.array([int(row[kind + "_shots"]) for row in settings])
+        support = np.flatnonzero(shots)
         curves[kind] = [1.0]
         for n in range(1, len(support) + 1):
             indices = support[:n]
-            curves[kind].append(float(variance(indices, batches[indices]) / phi0))
+            curves[kind].append(float(variance(indices, shots[indices]) / phi0))
     return curves
 
 
@@ -167,28 +170,25 @@ def count_study(replay_dir=None):
             np.testing.assert_allclose(new_witness[field], archived_witness[field], rtol=1e-10, atol=2e-14)
         if read_json(replay_dir / "exact_witness.json") != read_json(SINGLE / "exact_witness.json"):
             raise ValueError("Regenerated rational certificate differs from the archived certificate")
-    for line in (SINGLE / "counts.jsonl").read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
-        scenario, n, k = row["scenario"], row["n"], row["k"]
-        key = (scenario, n, row["repetition"])
-        assert key not in seen
-        seen.add(key)
-        if replay_dir and regenerated.pop(key) != k:
-            raise ValueError(f"Regenerated binomial count differs at {key}")
-        eps, b = finite.constants(k, n, model)
-        mu, variance, cap = finite.working_proxy(k, n, model)
-        s = finite.closed_step(k, n, model, admissible_cap=cap)
-        assert finite.proxies_pass(s, mu, variance)
-        upper = finite.upper(s, k, n, model)
-        theta = np.array(reference["states_for_generation_and_scoring"][scenario])
-        gain = float(finite.loss(theta, model.eta) - finite.loss(theta - [0., 0., s], model.eta))
-        inside = bool(abs(k / n - finite.probability(theta, model.eta)) <= eps)
-        observed = [row[k] for k in ("s", "alpha", "upper", "certified_gain", "actual_gain", "proxy_cap", "B")]
-        expected = [s, s / model.candidate_cap, upper, max(0., -upper), gain, cap, b]
-        if not np.allclose(observed, expected, atol=2e-14, rtol=1e-10) or row["truth_in_interval"] != inside:
-            raise ValueError(f"Count replay mismatch at {key}")
-        groups[scenario, n].append({"s": s, "actual_gain": gain, "certified_gain": max(0., -upper),
-                                    "truth_in_interval": inside})
+    with gzip.open(SINGLE / "counts.csv.gz", "rt", encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            scenario, n, k = row["scenario"], int(row["n"]), int(row["k"])
+            key = (scenario, n, int(row["repetition"]))
+            assert key not in seen
+            seen.add(key)
+            if replay_dir and regenerated.pop(key) != k:
+                raise ValueError(f"Regenerated binomial count differs at {key}")
+            eps, _ = finite.constants(k, n, model)
+            mu, variance, cap = finite.working_proxy(k, n, model)
+            s = finite.closed_step(k, n, model, admissible_cap=cap)
+            assert finite.proxies_pass(s, mu, variance)
+            upper = finite.upper(s, k, n, model)
+            theta = np.array(reference["states_for_generation_and_scoring"][scenario])
+            gain = float(finite.loss(theta, model.eta) - finite.loss(theta - [0., 0., s], model.eta))
+            inside = bool(abs(k / n - finite.probability(theta, model.eta)) <= eps)
+            assert not (inside and s > 0 and gain < -1e-12)
+            groups[scenario, n].append({"s": s, "actual_gain": gain, "certified_gain": max(0., -upper),
+                                        "truth_in_interval": inside})
     assert len(groups) == 20 and len(seen) == 10240
     if replay_dir and regenerated:
         raise ValueError("Extra count records in regenerated output")

@@ -1,43 +1,18 @@
 {
-  "archive_sha256": "9561e2e04338e7093e9fc6c168ada02b004c578eb3e301530597a9362afb417d",
-  "archive_name": "PRA-A_V05R14_CCZ_reproducibility_20261117.zip",
-  "archive_member_prefix": "constrained_open_workspace/",
-  "selected_upstream_member_sha256": {
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_remaining_results/A_supplement/paper_A_do_lar_ccz_template_cache.npz": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk00.json": "537b4c252aa889ab2fd0b9b37d21193a7969841419bce2cd1c43c07ff173ce0a",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk08.json": "d1c2e70174218e4820cc5f2430a44da7d6b9c26c5581c528ca54c3e36ea7ee77",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk16.json": "88d1a5ac98010421662f00a31643f27523f5488506cafe56925fb23dea01080c",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk24.json": "f52d7c5ed61cdf67396767895f0c802bd70404929b99c99137fe8cec8cf015d5",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk32.json": "644e28c1977243646b461ad589c58aee602e190317ef7b531a3d3b222de009c0",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk40.json": "793c88fdedb5067e0f73ac70b55f130a8fd54b3194aa715df16f4a9e9ee2ad88",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk48.json": "1003f42aeaee9d6aea1bbbefe507c7ed68090076f9289ecd57414d627dddc84b",
-    "experiments/PRA_A_kernel_space_recalibration/studies/legacy_results/pulse_implementation_chunks/chunk56.json": "068c9f662a7bbd787d828e4732d48aa4239eab6817fa31b023d6321ce2493c75",
-    "papers/PRA/research/constrained_full_experiments_20261022/configs/ccz_protocol.json": "e6bc762e7f7bd08b547ae35f6e934f3b0ad6b2c66e6a4ee10c140984d81d8b5b",
-    "papers/PRA/research/constrained_full_experiments_20261022/configs/external_search_v2_protocol.json": "8551c857509f1d99bbf07bf67a8f6f5605f335e946608a0b7927087b5437d60d",
-    "papers/PRA/research/constrained_full_experiments_20261022/results/external_search_v2.jsonl": "095f5a70d111b2c5718bd8d493c24a75e3beaebd4921cef4a620f0822e9ae79e",
-    "papers/PRA/research/constrained_full_experiments_20261022/results/main_ccz.jsonl": "4db699a3dd8f57c41c2c9f17186891bd8edd77a94517029235ed917d246d6c7f",
-    "papers/PRA/research/constrained_full_experiments_20261022/results/nominal_reference_description.json": "0c79c4e8e81bf67e530c290b9fd1a0e5e342682f3c3e0f66425f59f495d70780",
-    "papers/PRA/research/constrained_full_experiments_20261022/results/summary.json": "434767e37c42b0977c7a866bde454fa39092e0f995c9cba7f0c764be98d7f609",
-    "papers/PRA/research/constrained_full_experiments_20261022/support/analyze.py": "7552992d3fbd91a984e719ab176d2aa7a131218cb6e85a82e1b7fc0ba87a4c03",
-    "papers/PRA/research/constrained_full_experiments_20261022/support/repair_external_search.py": "c72759527a8c5e9011b02fdd6f0877cbe5d025e8a3bda07b903649fa6f45bd63",
-    "papers/PRA/research/constrained_full_experiments_20261022/support/restricted.py": "f6aa2272141ca7209c4c782a16529db2037ff00f60e22e2d9116948b9482b65b",
-    "papers/PRA/research/constrained_full_experiments_20261022/support/restricted_search_v2.py": "8d55761a17c33c5ae826a3945835d264de940b61f01b75f245feb934820e1a59",
-    "papers/PRA/research/constrained_full_experiments_20261022/support/run_ccz.py": "9273e25034d5b5dc42b5c1c32f00a22c31d766c028739b6c8a63e3e899f2974a",
-    "papers/PRA/theory/feasible_measurement_design_20261018/support/model_audit/public_ccz_response_pools.npz": "b2f1834e71d5975212f9e014c8587744d5451f0b13355b404b4965152835427b",
-    "papers/PRA/theory/full_experiment_open_migration_20261019/support/full_plant.py": "fdeda1de447575ca5b857f36ddbb1caf90c3dedc1fe5696edbcecedd5e579287",
-    "papers/PRA/theory/full_experiment_open_migration_20261019/support/six/common.py": "95de772207a5af432f2d77703e31d5e7e1a656c29eeb6626e02f94047b97b2f1",
-    "papers/PRA/theory/full_experiment_open_migration_20261019/support/six/design.py": "771ed4b04adab0f7754ed093b289a31e556e410c702cceffc2cba1a20b38a410",
-    "papers/PRA/theory/full_experiment_open_migration_20261019/support/six/kernel_control.py": "01278f8268191339f66ebb1aeeb48a17015a2b6d15eb6c6973a25649261f3b15",
-    "papers/PRA/theory/full_experiment_open_migration_20261019/support/six/kernel_control_v2.py": "8cae7fec29c6a9a6c28496269b2963bddb90cb10d9e645bdea20decdbe13f7e9",
-    "papers/PRA/theory/open_constrained_measurement_extension_20261019/support/geometry.npz": "eb5d5149aea8d929df3b3e0f7ee865556a3e52436e6c89efa479ab7ea638e4d2",
-    "papers/PRA/theory/open_system_extension_20261018/support/numerics/model_geometry.json": "d20426411d782c13afc3aca6add2bf6636ec243f22c121f5659b9a18e147918b",
-    "papers/PRA/theory/open_system_extension_20261018/support/numerics/protocol.json": "8cf67f05b2645605ac910da81022b61f4731d5544ff6e6f1cc31150ec66f37bc",
-    "papers/PRA/theory/original_workflow_open_replay_20261018/support/fast_channel.py": "145c9e0ba2cdd100e2056d0a16372983bdbd40ba91787923e3f76c78e618adeb",
-    "papers/PRA/theory/original_workflow_open_replay_20261018/support/public_model.npz": "f18f711b78771d75c9e296a43d9506c714935fb07751f77934a4e251b8865726",
-    "papers/PRA/theory/original_workflow_open_replay_20261018/support/waveform_plant.py": "bc41c315a2b45b777cbf5ef3574dc09bdc67551edc36b8924edce861bb00cef7"
+  "source_release_commit": "a82f7ba6cbcfcf74e52f37107eabc34d5b7f9bf6",
+  "inputs_sha256": {
+    "data/main_ccz.jsonl.gz": "fceba679a7a3445f1da655501d009ba9efdb261109c9e40f6253a1e63693e040",
+    "data/external_search_v2.jsonl.gz": "ca036203b923e3f07173f91c46c98367736428479a84dfdcbb82bc60f65a7419",
+    "data/archived_summary.json": "75ff859bc74cc211a35ebaa5234b0804e422fe266a756a06f7e6ddf02459762b",
+    "data/nominal_reference.json": "0c79c4e8e81bf67e530c290b9fd1a0e5e342682f3c3e0f66425f59f495d70780",
+    "model/geometry.npz": "eb5d5149aea8d929df3b3e0f7ee865556a3e52436e6c89efa479ab7ea638e4d2",
+    "model/public_model.npz": "f18f711b78771d75c9e296a43d9506c714935fb07751f77934a4e251b8865726",
+    "model/pulse_template.npz": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18"
   },
-  "figure_sources_sha256": {
-    "papers/PRA/research/figure4_three_baselines_clean_20261023/support/render_figure4.py": "9abd135f6da43e4de6342860ee874bb054af2bcf3bb40ba86b6c042c7d6607fc",
-    "papers/PRA/versions/PRA-A_V05R17_title_layout_20261117/en/source/figures/figure_4_external_comparison.png": "58b646074e64372ed45e6243415cfb1883bf7472ef3df0a0751abcb4a7a2bec9"
+  "selection": "400 main tasks, final search schedules, four displayed methods. Earlier records were verified against their group digests and parent links before selecting fields and merging by job. Model arrays retained for this release preserve their source values and ordering.",
+  "mismatch_source": {
+    "file": "scan_ccz.jsonl",
+    "sha256": "c18b2e626b3777b14c8c3dd414c6623317b25fffc8ce49d762f842638f1b449f",
+    "selection": "Unit budget, transfer mismatch 0.03 or 0.10, proposed method only. Original per-job digests checked before extraction."
   }
 }
