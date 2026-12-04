@@ -139,6 +139,15 @@ def summarize(rows, seeds, conditions, weights):
                     total_CCZ_calls=61440 + calls,
                 )
             )
+        # Average the two offsets before jointly resampling the physical seeds.
+        loss_before = before[i]
+        loss_after = loss_before - gains[i, :, :, 0]
+        seed_losses = np.column_stack(
+            (loss_before.mean(axis=1), loss_after.mean(axis=1))
+        )
+        loss_intervals = np.quantile(weights @ seed_losses, [0.025, 0.975], axis=0)
+        # Three external adaptations are columns 1--3. The last column is the ablation.
+        better_than_all = (gains[i, :, :, :1] > gains[i, :, :, 1:4]).all(axis=-1)
         scenarios.append(
             dict(
                 **header,
@@ -146,8 +155,13 @@ def summarize(rows, seeds, conditions, weights):
                     method: 1e6 * by_seed[:, k].mean()
                     for k, method in enumerate(METHODS)
                 },
-                mean_before=before[i].mean(),
-                mean_after=(before[i] - gains[i, :, :, 0]).mean(),
+                mean_before=loss_before.mean(),
+                before_low95=loss_intervals[0, 0],
+                before_high95=loss_intervals[1, 0],
+                mean_after=loss_after.mean(),
+                after_low95=loss_intervals[0, 1],
+                after_high95=loss_intervals[1, 1],
+                tasks_beating_all_adaptations=int(better_than_all.sum()),
                 highest_four=METHODS[int(np.argmax(by_seed[:, :4].mean(axis=0)))],
             )
         )
@@ -234,14 +248,20 @@ def run(out):
     small["benchmark_mean_loss_before"] = main[0]["mean_before"]
     small["benchmark_mean_loss_after"] = main[0]["mean_after"]
     small["scenarios_led_by_our_method"] = sum(
-        row["highest_four"] == "Constrained" for row in scenarios
+        1
+        for row in scenarios
+        if row["Constrained"] > max(row[m] for m in ("ORBIT", "SVD", "GSC"))
     )
+    small["tasks_beating_all_adaptations"] = sum(
+        row["tasks_beating_all_adaptations"] for row in scenarios
+    )
+    small["validation_tasks"] = sum(row["tasks"] for row in scenarios)
     (out / "mechanism.json").write_text(
         json.dumps(small, indent=2) + "\n", encoding="utf8"
     )
     from plot_figure import render
 
-    render(out, main_est, main_counts, scan_est)
+    render(out, main_est, main_counts, scan_est, scenarios)
     return main_counts
 
 

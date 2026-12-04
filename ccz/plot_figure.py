@@ -1,4 +1,4 @@
-"""Render Fig. 4 from paired estimates in physical units of 10^-6."""
+"""Render Fig. 4 from task-paired gains and absolute target losses."""
 
 import os
 
@@ -6,7 +6,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import MaxNLocator, NullLocator
+from matplotlib.ticker import FormatStrFormatter, MaxNLocator, NullLocator
 
 METHODS = ("Constrained", "ORBIT", "SVD", "GSC")
 SHORT = ("Ours", "ORBIT", "SVD", "GSC")
@@ -35,13 +35,14 @@ def point(ax, x, y, lo, hi, method, connect=False):
     )
 
 
-def axes_style(ax, ticks=4):
+def axes_style(ax, ticks=4, *, zero_line=True):
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["bottom", "left"]].set_color("#89959B")
     ax.spines[["bottom", "left"]].set_linewidth(0.55)
     ax.tick_params(length=2.1, width=0.55, pad=1.5, color="#67777F")
     ax.grid(axis="y", lw=0.35, color="#E2E7E9")
-    ax.axhline(0, color="#66747A", lw=0.6)
+    if zero_line:
+        ax.axhline(0, color="#66747A", lw=0.6)
     ax.set_axisbelow(True)
     ax.yaxis.set_major_locator(MaxNLocator(nbins=ticks, integer=True))
 
@@ -62,7 +63,67 @@ def extract(data, key, direction):
     )
 
 
-def render(out, benchmark, counts, scan):
+def drift_axis(ax, ticks):
+    ax.set_xscale("log")
+    ax.set_xlim(0.00345, 0.114)
+    ax.axvline(0.00638, color="#737F85", ls=(0, (1, 2)), lw=0.68)
+    ax.set_xticks(ticks, [f"{r:g}" for r in ticks])
+    ax.xaxis.set_minor_locator(NullLocator())
+
+
+def target_loss_panel(ax, scenarios):
+    rows = sorted(
+        (
+            r
+            for r in scenarios
+            if r["model"] == "matched" and r["direction"] == "random"
+        ),
+        key=lambda r: r["r"],
+    )
+    radii = np.array([r["r"] for r in rows])
+    axes_style(ax, zero_line=False)
+    drift_axis(ax, radii)
+    for stage, color, marker, line, label in (
+        ("before", "#5D626C", "s", "--", "Before recalibration"),
+        ("after", COLORS[0], "o", "-", "After recalibration"),
+    ):
+        means, low, high = 1000 * np.array(
+            [
+                [r[key] for r in rows]
+                for key in (f"mean_{stage}", f"{stage}_low95", f"{stage}_high95")
+            ]
+        )
+        ax.errorbar(
+            radii,
+            means,
+            yerr=[means - low, high - means],
+            fmt=marker,
+            ls=line,
+            color=color,
+            mfc="white",
+            ms=3.6,
+            mew=0.8,
+            lw=1.1,
+            capsize=1.7,
+            elinewidth=0.7,
+            label=label,
+        )
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+    ax.set_ylabel("Target loss\n" + r"($10^{-3}$)", labelpad=2)
+    ax.set_title("(g) Mean target loss under matched random drift", loc="left", pad=3)
+    ax.legend(
+        loc="upper left",
+        ncol=2,
+        frameon=False,
+        fontsize=7,
+        columnspacing=1.35,
+        handlelength=2.0,
+        borderpad=0.15,
+    )
+
+
+def render(out, benchmark, counts, scan, scenarios):
     rc = {
         "font.family": "DejaVu Sans",
         "font.size": 8,
@@ -74,16 +135,16 @@ def render(out, benchmark, counts, scan):
         "ps.fonttype": 42,
     }
     with plt.rc_context(rc):
-        fig = plt.figure(figsize=(7.12, 4.9))
+        fig = plt.figure(figsize=(7.12, 5.20))
         regions = fig.add_gridspec(
-            2,
+            5,
             1,
-            height_ratios=[1, 2.35],
-            left=0.079,
+            height_ratios=[0.88, 0.56, 2.02, 0.35, 0.78],
+            left=0.091,
             right=0.993,
-            top=0.96,
-            bottom=0.084,
-            hspace=0.45,
+            top=0.955,
+            bottom=0.078,
+            hspace=0,
         )
         upper = regions[0].subgridspec(1, 3, wspace=0.39)
         axes = [fig.add_subplot(upper[0, c]) for c in range(3)]
@@ -120,15 +181,17 @@ def render(out, benchmark, counts, scan):
         ax.set_xticks(x, SHORT)
         ax.set_ylabel("Tasks", labelpad=1.5)
         ax.legend(
-            loc="upper right",
-            ncol=2,
+            loc="upper left",
+            ncol=1,
+            labelspacing=0.15,
+            borderaxespad=0.2,
             frameon=False,
             fontsize=6,
             handlelength=0.8,
             columnspacing=0.75,
             borderpad=0,
         )
-        lower = regions[1].subgridspec(
+        lower = regions[2].subgridspec(
             3, 3, height_ratios=(1.2, 0.73, 0.82), hspace=0.40, wspace=0.37
         )
         middle = []
@@ -143,14 +206,7 @@ def render(out, benchmark, counts, scan):
             col[0].set_title(title, loc="left", pad=3)
             for ax in col:
                 axes_style(ax, 3)
-                ax.set_xscale("log")
-                ax.set_xlim(0.00345, 0.114)
-                ax.axvline(0.00638, color="#737F85", ls=(0, (1, 2)), lw=0.68)
-                ax.set_xticks(
-                    [0.004, 0.01, 0.03, 0.06, 0.10],
-                    [".004", ".01", ".03", ".06", ".10"],
-                )
-                ax.xaxis.set_minor_locator(NullLocator())
+                drift_axis(ax, [0.004, 0.01, 0.03, 0.06, 0.10])
             for ax in col[:-1]:
                 ax.tick_params(labelbottom=False)
             for m in METHODS:
@@ -199,9 +255,10 @@ def render(out, benchmark, counts, scan):
             columnspacing=1.75,
             fontsize=7.4,
         )
+        target_loss_panel(fig.add_subplot(regions[4]), scenarios)
         fig.text(
             0.528,
-            0.022,
+            0.012,
             r"Normalized drift norm $r$ (log scale)",
             ha="center",
             fontsize=8.1,

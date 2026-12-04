@@ -256,7 +256,11 @@ def run(out):
                               beneficial_projections_blocked=int(((deployed==0)&(raw<before)).sum())))
     write_csv(out/'screening.csv',screening)
     totals=results.run(out)
-    archived = json.loads((DATA/'archived_summary.json').read_bytes())['benchmark']
+    reference_summary = json.loads((DATA/'archived_summary.json').read_bytes())
+    validation = json.loads((out/'mechanism.json').read_bytes())
+    for key in ('scenarios_led_by_our_method', 'tasks_beating_all_adaptations', 'validation_tasks'):
+        assert validation[key] == reference_summary['validation'][key]
+    archived = reference_summary['benchmark']
     for row in totals:
         reference = archived[row['method']]
         np.testing.assert_allclose(row['mean_gain_1e6'],reference['gain_times_1e6'],atol=1e-9,rtol=0)

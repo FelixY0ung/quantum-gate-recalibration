@@ -64,6 +64,8 @@
     "counts_per_radius": 10,
     "benchmark_mean_loss_before": 0.0066391832987121365,
     "benchmark_mean_loss_after": 0.006621521162584455,
-    "scenarios_led_by_our_method": 32
+    "scenarios_led_by_our_method": 32,
+    "tasks_beating_all_adaptations": 2473,
+    "validation_tasks": 2560
   }
 }
