@@ -100,25 +100,46 @@ def design(scale):
     ix=np.flatnonzero(x);led=Ledger(scale)
     assert led.can(ix,x[ix]);return ix,x[ix]
 
-def main_method(ins,model,phase):
-    ix, batches = design(ins.ledger.scale)
-    ins.joint(np.zeros(model.dimension), ix, batches)
-    mean, cov = posterior(phase, ins.records)
-    first = v2.decide(model, model.basis, mean, cov, ix)
-    if first.action == 'deploy':
-        return first.correction, {'selected_candidate': 'first'}
-    coeff = fallback_candidate(mean, cov)
-    _, _, weight = nominal_coefficients()
-    change, upper, passed = channel_check(mean, cov, coeff, weight)
-    candidate = model.basis @ coeff
+def screen(model, mean, covariance, coefficients):
+    weight = nominal_coefficients()[2]
+    change, upper, passed = channel_check(mean, covariance, coefficients, weight)
     target_upper = None
     if passed:
-        _, _, target_upper = v2.target_screen(model, model.basis, mean, cov, candidate)
-    deploy = passed and target_upper < 0.0
-    details = {'candidate': coeff, 'channel_mean': change, 'channel_upper': upper,
-               'pass_channel': passed, 'pass_both': deploy, 'target_upper': target_upper}
-    return (candidate if deploy else np.zeros(model.dimension)), {
-        'selected_candidate': 'second' if deploy else 'hold', 'fallback': details}
+        _, _, target_upper = v2.target_screen(model, model.basis, mean, covariance,
+                                              model.basis @ coefficients)
+    return dict(candidate=coefficients, channel_mean=change, channel_upper=upper,
+                pass_channel=passed, target_upper=target_upper,
+                pass_both=bool(passed and target_upper < 0))
+
+
+def main_method(ins, model, phase):
+    from channel_candidate import joint_candidate
+
+    indices, batches = design(ins.ledger.scale)
+    ins.joint(np.zeros(model.dimension), indices, batches)
+    mean, covariance = posterior(phase, ins.records)
+    first = v2.decide(model, model.basis, mean, covariance, indices)
+    correction = first.correction
+    stage = 'first' if first.action == 'deploy' else 'hold'
+    upper = first.target_change_upper if stage == 'first' else 0.0
+    details = {}
+    if stage == 'hold':
+        fallback = fallback_candidate(mean, covariance)
+        guard = screen(model, mean, covariance, fallback)
+        details['fallback'] = guard
+        if guard['pass_both']:
+            stage, upper = 'fallback', guard['target_upper']
+            correction = model.basis @ fallback
+    details.update(provisional_stage=stage, provisional_correction=correction,
+                   provisional_upper=upper, selected_candidate=stage)
+    candidate, _ = joint_candidate(mean, covariance)
+    if np.any(candidate[:6]):
+        guard = screen(model, mean, covariance, candidate)
+        if guard['pass_both'] and guard['target_upper'] < upper - 1e-12:
+            correction = model.basis @ candidate
+            details['selected_candidate'] = 'joint_candidate'
+    return correction, details
+
 
 @lru_cache(maxsize=1)
 def search_settings():

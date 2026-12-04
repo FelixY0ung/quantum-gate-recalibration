@@ -1,5 +1,5 @@
 {
-  "selection": "Original model, acquisition and external search streams retained. For the main comparison, the proposed final decision applies two candidates to the same two histograms. The GSC adaptation uses the depth-four, two-round resource-matched arm. Both losses, all resource ledgers and all supplemental histograms are retained for the four displayed methods.",
+  "selection": "Four published implementations and one paired ablation. The original benchmark measurement archive retains every recorded acquisition and provisional update. The complete decision adds the channel-constrained search on the same posterior and compares prospective target-loss bounds. Independently seeded validation uses the same rule.",
   "mismatch_source": {
     "file": "scan_ccz.jsonl",
     "sha256": "c18b2e626b3777b14c8c3dd414c6623317b25fffc8ce49d762f842638f1b449f",
@@ -13,7 +13,8 @@
     "matched_gsc_per_task_sha256": "1fffbc870d2a6117b6d360e050ccbdd052321f272cd782146b71cedb2254818f",
     "figure4_task_csv_sha256": "7e305170eb5931329d77f70b6a4a1987cff3a513620f09f5b1c2b9983dba257a",
     "figure4_reference_statistics_sha256": "03e354cad123db9d2cae6fc701aa35e9f26e008c08e738e003008cc43bb99f02",
-    "nominal_model_with_target_derivatives_sha256": "9c4cd84fa0a39648139e20be36507a3b056c86915e6a4f1ce788f4467161b142"
+    "nominal_model_with_target_derivatives_sha256": "9c4cd84fa0a39648139e20be36507a3b056c86915e6a4f1ce788f4467161b142",
+    "scope": "Provisional-update benchmark and the three shared external comparisons."
   },
   "historical_public_source": {
     "commit": "a82f7ba6cbcfcf74e52f37107eabc34d5b7f9bf6",
@@ -25,6 +26,20 @@
       "model/geometry.npz": "eb5d5149aea8d929df3b3e0f7ee865556a3e52436e6c89efa479ab7ea638e4d2",
       "model/public_model.npz": "f18f711b78771d75c9e296a43d9506c714935fb07751f77934a4e251b8865726",
       "model/pulse_template.npz": "0558e0cee829fa9b7ab7f0607543c155d6e36236c7903ad512df98252b63fe18"
+    }
+  },
+  "ccz_candidate_selection": {
+    "benchmark": "Reanalysis of 400 previously evaluated tasks after fixing the new rule.",
+    "validation": "Eight small matched random-drift points followed by extension to the remaining 24 conditions on the same 40 independent physical seeds.",
+    "source_sha256": {
+      "ccz_item7_rule_adoption_20261204/protocol.json": "bd2f8288be91250ae8121d47eaa3441eeee0c0ece226e3f1934f95579d35fee8",
+      "ccz_item7_rule_adoption_20261204/benchmark_tasks.csv": "b289e2b7f91d89bf49559565cd48cc53391fe8f4dbf7d394d801068ee33ef484",
+      "ccz_item7_rule_adoption_20261204/scan_tasks.csv": "20e266b03358aca4d830322ee77fa9fea2f9695743bdcaf8ba3ba2be8ead11ec",
+      "ccz_item7_rule_adoption_20261204/benchmark_gksl_checks.json": "fdcfa551e8f3c8c3e84a99e1c4d26452fe12d0f497bdbe7c00ecd5c39f628565",
+      "ccz_item7_rule_adoption_20261204/scan_gksl_checks.json": "c6f647c0b578bf091cfc38a9c9b903b0ba8207767142bc0cf9c6a2530425f4c3",
+      "ccz_channel_constrained_candidate_20261204/protocol.json": "a00ee55a22f4658cf670f3d9bb06c803d38155873bb9e79a0ef46892baa291ad",
+      "ccz_channel_constrained_candidate_20261204/policy.py": "cb5d4c193e2aa6c2d6e662fd25e5b44766fb0d141aab20e013aea16d9ea528bc",
+      "ccz_channel_constrained_candidate_20261204/full_channel_objectives.csv": "7af25b7b8316f802a7661195b21cf6bfcc90a430afeded73353d2720b6a34f22"
     }
   }
 }

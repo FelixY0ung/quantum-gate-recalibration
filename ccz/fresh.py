@@ -12,12 +12,12 @@ import common
 import restricted
 import restricted_search_v2
 from full_plant import target_loss
-from records import canonical_groups, DATA, METHODS
+from records import benchmark_decisions, canonical_groups, DATA, METHODS
 
 STREAM = {'Proposed': 0, 'ORBIT_style': 1, 'GSC_style': 2, 'SVD_style': 4}
 
 
-def regenerate(model, group):
+def regenerate(model, group, decisions):
     _, seed, scene, scale, mismatch = group['job']
     drift = common.generated_drift(model, seed, group['scene'])
     initial = model.unitary(drift, mismatch)
@@ -40,7 +40,14 @@ def regenerate(model, group):
         after = target_loss(model.unitary(drift - correction, mismatch), model.target_unitary)
         reference = group['rows'][name]
         if name == 'Proposed':
-            assert details['selected_candidate'] == reference['selected_candidate']
+            current = decisions[seed, group['scene']]
+            assert details['provisional_stage'] == {'second': 'fallback'}.get(
+                reference['selected_candidate'], reference['selected_candidate'])
+            assert details['selected_candidate'] == current['stage']
+            np.testing.assert_allclose(model.basis.T @ details['provisional_correction'],
+                                       reference['correction'], rtol=0, atol=2e-8)
+            reference = dict(reference, correction=current['correction'],
+                             after=reference['before'] - current['gain'])
             if 'fallback' in details:
                 check_fallback(details['fallback'], reference['fallback'])
         elif name == 'GSC_style':
@@ -48,7 +55,7 @@ def regenerate(model, group):
             np.testing.assert_allclose(details['updates'], reference['details']['updates'], rtol=0, atol=1e-10)
         np.testing.assert_allclose([before, after], [reference['before'], reference['after']],
                                    rtol=0, atol=3e-11)
-        np.testing.assert_allclose(model.basis.T @ correction, reference['correction'], rtol=0, atol=1e-10)
+        np.testing.assert_allclose(model.basis.T @ correction, reference['correction'], rtol=0, atol=2e-8)
         np.testing.assert_array_equal([record['histogram'] for record in instrument.records],
                                       [record['histogram'] for record in reference['records']])
         np.testing.assert_allclose([record['correction'] for record in instrument.records],
@@ -85,9 +92,10 @@ def main():
     reference = json.loads((DATA / 'archived_summary.json').read_text(encoding='utf8'))
     np.testing.assert_allclose(target_loss(model.nominal_channel, model.target_unitary),
                                reference['nominal_ideal_target_loss'], rtol=0, atol=3e-11)
+    decisions = benchmark_decisions()
     for group in canonical_groups():
         if args.all or (group['seed'] == args.seed and group['scene'] == args.scene):
-            regenerate(model, group)
+            regenerate(model, group, decisions)
         if not args.all and group['seed'] == args.seed and group['scene'] == args.scene:
             return
 

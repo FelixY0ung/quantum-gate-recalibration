@@ -1,4 +1,4 @@
-"""Reconstruct Tables II and III, Fig. 4(a-c), and the fixed-candidate and mismatch results."""
+"""Verify benchmark observations, then rebuild the four-method comparison and scenario scan."""
 import argparse
 import csv
 import json
@@ -12,29 +12,15 @@ for key in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS'):
 import numpy as np
 from scipy.linalg import block_diag
 from allocation import allocate
-from records import DATA, METHODS, canonical_groups
+from records import DATA, benchmark_decisions, canonical_groups
 
 sys.path.insert(0, str(DATA.parent / 'simulation'))
 from target_fallback import channel_check, fallback_candidate, nominal_coefficients
 from waveform_plant import probe
 
-# Manuscript display order. METHODS retains the bootstrap stream IDs used in the archive.
+# Acquisition identifiers mapped to the manuscript display order.
 LABELS = {'Proposed': 'Our method', 'ORBIT_style': 'ORBIT adaptation',
           'SVD_style': 'SVD adaptation', 'GSC_style': 'GSC adaptation'}
-
-
-def interval(seed_values, rng):
-    means = rng.choice(seed_values, (20000, len(seed_values)), replace=True).mean(axis=1)
-    return np.quantile(means, [.025, .975]).tolist()
-
-
-def sign_p(values, rng):
-    observed = abs(values.mean())
-    count = 0
-    for _ in range(100):
-        signs = rng.integers(0, 2, (1000, len(values)), dtype=np.int8) * 2 - 1
-        count += np.count_nonzero(abs((signs * values).mean(axis=1)) >= observed - 1e-18)
-    return float((count + 1) / 100001)
 
 
 def audit_resources(method, row, geom, design):
@@ -194,9 +180,10 @@ def write_csv(path, rows):
 
 
 def run(out):
-    archived = json.loads((DATA / 'archived_summary.json').read_text(encoding='utf8'))
-    refs = {r['method']:r for r in archived['summary']}
-    reference_pairs = {r['baseline']:r for r in archived['paired']}
+    import results
+    from channel_candidate import joint_candidate
+    decisions = benchmark_decisions()
+    outcomes = {(int(r['seed']),r['boundary'],r['method']):r for r in results.read_scores("benchmark_tasks.csv.gz")}
     with np.load(DATA.parent / 'model' / 'geometry.npz') as library:
         geom = {k: library[k] for k in ('library_id', 'depth', 'prep', 'analysis', 'A', 'prior', 'Rphase',
                                       'means', 'response', 'covariance', 'parity', 'states', 'state',
@@ -213,130 +200,95 @@ def run(out):
         hidden = int(np.linalg.matrix_rank(np.vstack([response, gate]))) - rank
         assert (rank, hidden) == expected
         print(f'{label} diagnostics: rank {rank}, unresolved gate-response rank {hidden}')
-    rows = defaultdict(list)
-    public_tasks = []
-    protocols = defaultdict(set)
-    policies = defaultdict(list)
-    branches = Counter()
+    names = dict(zip(LABELS, ('Original','ORBIT','SVD','GSC')))
+    branches, protocols, projected = Counter(), defaultdict(set), defaultdict(list)
+    checked = 0
     for group in canonical_groups():
-        branches[replay_decision(group, geom)] += 1
+        key = group['seed'], group['scene']
+        stage = replay_decision(group, geom)
+        provisional = group['rows']['Proposed']
+        data = provisional['details']
+        current = decisions[key]
+        fallback_stage = 'fallback' if stage == 'second' else stage
+        expected_stage = outcomes[(*key,'Original')]['stage']
+        assert expected_stage == fallback_stage
+        incumbent_upper = (data['target_upper'] if stage == 'first' else
+                           provisional['fallback']['target_upper'] if stage == 'second' else 0.)
+        np.testing.assert_allclose(incumbent_upper,current['provisional_upper'],rtol=0,atol=2e-11)
+        mean, cov = np.array(data['mean']),np.array(data['covariance'])
+        trial,_ = joint_candidate(mean,cov)
+        np.testing.assert_allclose(trial,current['candidate'],rtol=0,atol=2e-8)
+        guard = current['guard']
+        if guard is None:
+            assert not np.any(trial[:6])
+            use = False
+        else:
+            change,upper,passed = channel_check(mean,cov,np.asarray(current['candidate']),nominal_coefficients()[2])
+            np.testing.assert_allclose([change,upper],[guard['channel_mean'],guard['channel_upper']],atol=2e-12,rtol=0)
+            assert passed == guard['pass_channel']
+            assert guard['pass_both'] == (passed and guard['target_upper'] < 0.)
+            use = guard['pass_both'] and guard['target_upper'] < incumbent_upper - 1e-12
+        chosen = 'joint_candidate' if use else fallback_stage
+        assert current['stage'] == outcomes[(*key,'Constrained')]['stage'] == chosen
+        np.testing.assert_allclose(current['correction'],current['candidate'] if use else provisional['correction'],
+                                   atol=2e-8,rtol=0)
+        assert abs(current['gain'] - float(outcomes[(*key,'Constrained')]['gain'])) < 2e-16
+        branches[chosen] += 1
         for method in LABELS:
             record = group['rows'][method]
-            resources = audit_resources(method, record, geom, design)
-            protocols[method].add(resources)
-            before, after = record['before'], record['after']
-            assert before - after == record['gain']
-            assert (after > before) == record['any_harm']
-            assert (after - before > 1e-5) == record['material_harm']
-            rows[method].append((before, after, record['resources']['settings'],
-                                 record['shots'], record['calls'], record['deployed']))
-            public_tasks.append(dict(seed=group['seed'], scene=group['scene'], method=LABELS[method],
-                                         loss_before=before, loss_after=after, gain=before-after,
-                                         deployed=record['deployed'], selected_candidate=record.get('selected_candidate', ''),
-                                         supplemental_shots=record['resources']['supplemental_shots'],
-                                         supplemental_CCZ_calls=record['resources']['supplemental_calls'],
-                                         supplemental_settings=record['resources']['settings'],
-                                         total_shots=record['shots'], total_CCZ_calls=record['calls']))
-            if method == 'Proposed':
-                raw = record['policies']['raw']['loss']
-                for name in ('raw', 'channel_guard', 'dual_guard'):
-                    policy = record['policies'][name]
-                    policies[name].append((before, raw, policy['loss'], policy['deploy']))
-    tables = []
-    assert branches == archived['candidate_selections']
-    plot = {'tasks': sum(branches.values()), 'methods': [], 'paired': []}
-    losses = {}
-    # canonical_groups orders physical seed first, then scene (natural, mixed_boundary).
+            protocols[method].add(audit_resources(method, record, geom, design))
+            ref = outcomes[(*key,names[method])]
+            np.testing.assert_allclose([record['before'],record['after'],record['gain']],
+                                       [float(ref[k]) for k in ('before','after','gain')],atol=2e-14,rtol=0)
+            assert tuple(record['resources'][k] for k in ('settings','supplemental_shots','supplemental_calls')) == (
+                results.COST[names[method]])
+            checked += len(record['records'])
+        raw = provisional['policies']['raw']['loss']
+        for name, policy in provisional['policies'].items():
+            projected[name].append((provisional['before'],raw,policy['loss'],policy['deploy']))
+    assert checked == 58400 and branches['joint_candidate'] == 346 and sum(branches.values())==400
+    out.mkdir(parents=True,exist_ok=True)
+    screening=[]
+    for name, values in projected.items():
+        before, raw, after, deployed=np.asarray(values).T
+        screening.append(dict(rule=name,deployed=int(deployed.sum()),increases=int((after>before).sum()),
+                              harmful_projections_blocked=int(((deployed==0)&(raw>before)).sum()),
+                              beneficial_projections_blocked=int(((deployed==0)&(raw<before)).sum())))
+    write_csv(out/'screening.csv',screening)
+    totals=results.run(out)
+    archived = json.loads((DATA/'archived_summary.json').read_bytes())['benchmark']
+    for row in totals:
+        reference = archived[row['method']]
+        np.testing.assert_allclose(row['mean_gain_1e6'],reference['gain_times_1e6'],atol=1e-9,rtol=0)
+        assert (row['negative'],row['hold']) == (reference['loss_increases'],reference['holds'])
+    names['Proposed']='Constrained'
+    schedule=[]
     for method in LABELS:
-        samples = rows[method]
-        before, after, settings, shots, calls, deployed = np.array(samples).T
-        losses[method] = after
-        gain = before - after
-        limits = interval(gain.reshape(-1, 2).mean(1), np.random.default_rng(2026113030 + METHODS.index(method)))
-        ref = refs[method]
-        np.testing.assert_allclose([before.mean(), after.mean(), gain.mean(), *limits],
-                                   [ref['mean_before'], ref['mean_loss'], ref['mean_gain'],
-                                    *ref['gain_interval']['ci95']], rtol=0, atol=1e-14)
-        assert settings.min() == settings.max() and shots.min() == shots.max() and calls.min() == calls.max()
-        harms, material = int((gain < 0).sum()), int((gain < -1e-5).sum())
-        assert [harms,material,int(deployed.sum()),int(shots[0]),int(calls[0]),int(settings[0])] == [
-            ref['any_harm'],ref['material_harm'],ref['deployments'],ref['mean_shots'],ref['mean_calls'],ref['mean_settings']]
-        tables.append(dict(method=LABELS[method], tasks=len(gain), mean_gain_times_1e6=1e6*gain.mean(),
-                           beneficial=int((gain > 0).sum()), holds=int((deployed == 0).sum()),
-                           supplemental_shots=int(shots[0]) - 16384, supplemental_CCZ_calls=int(calls[0]) - 61440,
-                           any_increase=harms, increase_gt_1e_minus_5=material, supplemental_settings=int(settings[0]),
-                           total_shots=int(shots[0]), total_CCZ_calls=int(calls[0]), deployments=int(deployed.sum()),
-                           mean_before=before.mean(), mean_after=after.mean()))
-        plot['methods'].append(dict(method=method, mean_gain=gain.mean(), gain_ci95=limits, harms=harms, material=material))
-    pairs = []
-    # Bootstrap and sign test use successive draws from the stream assigned to each external comparison.
-    for baseline, seed in [('ORBIT_style', 2026113101), ('SVD_style', 2026113102), ('GSC_style', 2026113100)]:
-        difference = (losses['Proposed'] - losses[baseline]).reshape(-1, 2).mean(1)
-        rng = np.random.default_rng(seed)
-        lo, hi = interval(difference, rng)
-        pairs.append(dict(baseline=baseline, physical_seeds=len(difference), mean=difference.mean(),
-                          ci95_low=lo, ci95_high=hi, raw_p=sign_p(difference, rng)))
-    last = 0.
-    for i, row in enumerate(sorted(pairs, key=lambda r: r['raw_p'])):
-        last = max(last, min(1., (len(pairs) - i) * row['raw_p']))
-        row['holm_p'] = last
-    for row in pairs:
-        ref = reference_pairs[row['baseline']]
-        np.testing.assert_allclose([row['mean'],row['ci95_low'],row['ci95_high'],row['raw_p'],row['holm_p']],
-                                   [ref['mean'],*ref['ci95'],ref['two_sided_sign_p'],ref['holm_p']], rtol=0, atol=1e-14)
-        plot['paired'].append(dict(baseline=row['baseline'],mean=row['mean'],
-                                       ci95=[row['ci95_low'],row['ci95_high']],holm_p=row['holm_p']))
-    policy_rows = []
-    for k, samples in policies.items():
-        before, raw, loss, deploy = np.array(samples).T
-        hold = deploy == 0
-        score = dict(policy=k, deployments=int(deploy.sum()), harms=int((loss>before).sum()),
-                     prevented_harms=int(np.sum(hold & (raw>before))), foregone_benefits=int(np.sum(hold & (raw<before))))
-        ref = next(r for r in archived['same_candidate_main'] if r['policy'] == k)
-        assert all(value == ref[key] for key, value in score.items())
-        policy_rows.append(score)
-    schedule = []
-    for m, result in zip(LABELS, tables, strict=True):
-        assert len(protocols[m]) == 1
-        schedule.append(dict(method=LABELS[m], mean_gain_times_1e6=result['mean_gain_times_1e6'],
-                             any_increase=result['any_increase'], tasks=result['tasks'], **dict(zip(
-            ('queries','settings','depth','shots_per_setting_per_query','SPSA_pairs','independent_finalists'),
-            next(iter(protocols[m]))))))
-    out.mkdir(exist_ok=True, parents=True)
-    # The same 200 seeds and two boundary scenes under each transfer mismatch.
-    transfer = defaultdict(dict)
-    with (DATA / 'control_transfer.csv').open(newline='', encoding='utf8') as stream:
-        for row in csv.DictReader(stream):
-            level = float(row['mismatch'])
-            task = int(row['seed']), row['scene']
-            if task in transfer[level]:
-                raise ValueError(f'Duplicate mismatch task {level}, {task}')
-            transfer[level][task] = float(row['loss_before']) - float(row['loss_after'])
-    main_tasks = {(row['seed'], row['scene']) for row in public_tasks}
-    assert set(transfer) == {0.03, 0.10}
-    mismatch_rows = []
-    for level, expected_gain in [(0.03, 1.0753e-5), (0.10, 1.0951e-5)]:
-        assert set(transfer[level]) == main_tasks
-        gain = np.mean(list(transfer[level].values()))
-        np.testing.assert_allclose(gain, expected_gain, rtol=0, atol=0.5e-9)
-        mismatch_rows.append(dict(mismatch=level, tasks=len(main_tasks), mean_gain=gain))
-    write_csv(out/'control_transfer_means.csv', mismatch_rows)
-    write_csv(out/'table_II.csv', tables)
-    write_csv(out/'table_III.csv', schedule)
-    write_csv(out/'paired.csv', pairs)
-    write_csv(out/'screening.csv', policy_rows)
-    write_csv(out/'task_outcomes.csv', public_tasks)
-    (out/'figure_4_data.json').write_text(json.dumps(plot,indent=2)+'\n',encoding='utf8')
-    from plot_figure import render
-    render(plot,out)
-    print('400 tasks, 200 physical seeds, three external comparisons in the Holm family. Verified archived statistics.')
-    print(f"Candidate decisions: {branches['first']} first, {branches['second']} second, {branches['hold']} holds.")
-    for r in tables:
-        print(f"{r['method']:18} {r['mean_gain_times_1e6']:8.3f}  harms {r['any_increase']:3}  "
-              f"shots {r['total_shots']:6}  CCZ calls {r['total_CCZ_calls']:7}")
+        name=names[method]
+        row=next(item for item in totals if item['method']==name)
+        assert len(protocols[method])==1
+        schedule.append(dict(method=LABELS[method],mean_gain_1e6=row['mean_gain_1e6'],
+                             increases=row['negative'],**dict(zip(
+                             ('queries','settings','depth','shots_per_setting_per_query','SPSA_pairs','independent_finalists'),
+                             next(iter(protocols[method]))))))
+    write_csv(out/'table_III.csv',schedule)
+    with (DATA/'control_transfer.csv').open(encoding='utf-8-sig',newline='') as f:
+        transfer=defaultdict(dict)
+        for r in csv.DictReader(f):
+            key=int(r['seed']),r['scene']
+            values=transfer[float(r['mismatch'])]
+            assert key not in values
+            values[key]=float(r['loss_before'])-float(r['loss_after'])
+    for level in (.03,.10):
+        assert transfer[level].keys()==decisions.keys()
+    write_csv(out/'projected_transfer.csv',[dict(mismatch=level,mean_gain=np.mean(list(values.values())))
+                                            for level,values in sorted(transfer.items())])
+    print(f'{checked:,} benchmark histograms; {sum(branches.values())} screened decisions. '
+          f'{branches["joint_candidate"]} selected the channel-constrained candidate. '
+          'Rebuilt Tables II and III and Fig. 4 from signed task outcomes.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, required=True, help='Directory for reconstructed tables and figure')
+    parser.add_argument('--out',type=Path,required=True)
     run(parser.parse_args().out)

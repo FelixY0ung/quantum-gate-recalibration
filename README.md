@@ -17,12 +17,12 @@ python -B extension/analyse.py --out ../results/extension
 | Paper result | Data, code and scope |
 | --- | --- |
 | Figs. 1(b–d), 2 and 3, Table I | [Open-model studies](studies/README.md) reproduce the numerical witnesses, measurement-design curves and internal comparisons. Fig. 1(a) illustrates the workflow. |
-| Fig. 4(a–c), Tables II–III | [CCZ replay](ccz/README.md) reconstructs the results and resource use of our method, ORBIT, SVD and GSC on the same 400 tasks. Mean reductions in target loss are 12.253, −0.668, −0.902 and 10.300 in units of `10^-6`, respectively. Our method uses two supplemental settings, each adaptation uses four, and our method ties for the fewest supplemental shots. |
-| Fig. 4(d,e) and the drift, dissipation and tolerance checks | [Drift-scan analysis](extension/README.md) regenerates the two panels and evaluates four tolerances on the same 400 candidates. |
+| Fig. 4, Tables II–III | [CCZ replay](ccz/README.md) compares four implementations on 400 benchmark tasks and 32 validation conditions. Mean benchmark gains for our method, ORBIT, SVD and GSC are 17.662, −0.668, −0.902 and 10.300 in units of 10⁻⁶. The paired provisional-update ablation gives 12.253 with the same counts. |
+| Fixed-projection and Choi checks | [Mechanism analysis](extension/README.md) reconstructs the relative Choi errors and the channel-tolerance sensitivity of the projected candidate. |
 | Fig. 5 | [Single-qubit study](studies/README.md) reproduces the amplitude selected from finite counts in 10,240 trials and checks the analytical witness and the positive-axis sufficient shot budget. |
 | Fig. 6 | [Native CZ analysis](hardware/README.md) gives the analysis program and the input schema. Reanalysis of device measurements requires access to the aggregate input. |
 | Propositions 1–3 | [Lean project](lean/README.md) identifies the statements, hypotheses and build commands. |
 
-To regenerate a main CCZ task from the pulse model and seed, run `python -B ccz/fresh.py --seed 64101 --scene natural`. The CCZ guide explains how to run all 400. See the study guide to regenerate the single-qubit counts and the Lean guide to compile the proofs.
+To regenerate a benchmark task from the pulse model and acquisition seeds, run `python -B ccz/fresh.py --seed 64101 --scene natural`. To regenerate a validation task, use `python -B ccz/scan.py --cell 10 --seed 7624101 --scene mixed_boundary`. Both drivers support `--all`. The study and proof guides describe how to regenerate the single-qubit counts and compile the proposition modules.
 
 The authors license the code and Lean sources under MIT and the simulation data under CC BY 4.0. Cite the manuscript and identify the Git commit used for your analysis. [License texts and attribution](RIGHTS.md) · [Verification record](VERIFICATION.md)

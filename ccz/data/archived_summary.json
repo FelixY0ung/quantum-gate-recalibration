@@ -1,137 +1,69 @@
 {
-  "summary": [
-    {
-      "method": "GSC_style",
-      "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.006628882996107358,
-      "mean_gain": 1.0300302604779043e-05,
-      "any_harm": 78,
-      "material_harm": 0,
-      "deployments": 400,
-      "mean_shots": 376384,
-      "mean_calls": 1501440,
-      "mean_settings": 4,
-      "gain_interval": {
-        "ci95": [
-          8.648099771012088e-06,
-          1.1982611816688718e-05
-        ]
-      }
-    },
-    {
-      "method": "ORBIT_style",
-      "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.0066398510087419035,
-      "mean_gain": -6.677100297663996e-07,
-      "any_harm": 137,
-      "material_harm": 36,
-      "deployments": 260,
-      "mean_shots": 696384,
-      "mean_calls": 1421440,
-      "mean_settings": 4,
-      "gain_interval": {
-        "ci95": [
-          -1.4823036882587322e-06,
-          1.58906402561678e-07
-        ]
-      }
-    },
-    {
-      "method": "Proposed",
-      "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.006626930054922894,
-      "mean_gain": 1.2253243789242807e-05,
-      "any_harm": 1,
-      "material_harm": 0,
-      "deployments": 325,
-      "mean_shots": 376384,
-      "mean_calls": 1501440,
-      "mean_settings": 2,
-      "gain_interval": {
-        "ci95": [
-          1.0667126415858069e-05,
-          1.3894591146241385e-05
-        ]
-      }
-    },
-    {
-      "method": "SVD_style",
-      "mean_before": 0.0066391832987121365,
-      "mean_loss": 0.006640084850725008,
-      "mean_gain": -9.015520128705101e-07,
-      "any_harm": 136,
-      "material_harm": 37,
-      "deployments": 266,
-      "mean_shots": 696384,
-      "mean_calls": 1421440,
-      "mean_settings": 4,
-      "gain_interval": {
-        "ci95": [
-          -1.5467498066005087e-06,
-          -2.811912907813236e-07
-        ]
-      }
-    }
-  ],
-  "paired": [
-    {
-      "baseline": "ORBIT_style",
-      "mean": -1.2920953819009206e-05,
-      "ci95": [
-        -1.4666101411399699e-05,
-        -1.1226185647462027e-05
-      ],
-      "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 2.999970000299997e-05
-    },
-    {
-      "baseline": "GSC_style",
-      "mean": -1.9529411844637635e-06,
-      "ci95": [
-        -2.370498461721167e-06,
-        -1.5391993091530073e-06
-      ],
-      "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 2.999970000299997e-05
-    },
-    {
-      "baseline": "SVD_style",
-      "mean": -1.3154795802113317e-05,
-      "ci95": [
-        -1.4967373199337386e-05,
-        -1.1408111555125446e-05
-      ],
-      "two_sided_sign_p": 9.99990000099999e-06,
-      "holm_p": 2.999970000299997e-05
-    }
-  ],
-  "same_candidate_main": [
-    {
-      "policy": "raw",
-      "harms": 82,
-      "deployments": 400,
-      "prevented_harms": 0,
-      "foregone_benefits": 0
-    },
-    {
-      "policy": "channel_guard",
-      "harms": 82,
-      "deployments": 400,
-      "prevented_harms": 0,
-      "foregone_benefits": 0
-    },
-    {
-      "policy": "dual_guard",
-      "harms": 1,
-      "deployments": 263,
-      "prevented_harms": 81,
-      "foregone_benefits": 56
-    }
-  ],
+  "scope": "Frozen full-rule benchmark (Constrained) and three comparison protocols; Original is the paired provisional-update ablation.",
   "nominal_ideal_target_loss": 0.006628365854161267,
-  "candidate_selections": {
-    "first": 263,
-    "second": 62,
-    "hold": 75
+  "benchmark": {
+    "Constrained": {
+      "gain_times_1e6": 17.662136127682135,
+      "ci95_times_1e6": [
+        15.925389328517916,
+        19.432914947321997
+      ],
+      "loss_increases": 0,
+      "holds": 0
+    },
+    "ORBIT": {
+      "gain_times_1e6": -0.6677100297663996,
+      "ci95_times_1e6": [
+        -1.4890879395960537,
+        0.1568831628360255
+      ],
+      "loss_increases": 137,
+      "holds": 140
+    },
+    "SVD": {
+      "gain_times_1e6": -0.9015520128705101,
+      "ci95_times_1e6": [
+        -1.5445445391080528,
+        -0.28109418648311035
+      ],
+      "loss_increases": 136,
+      "holds": 134
+    },
+    "GSC": {
+      "gain_times_1e6": 10.300302604779043,
+      "ci95_times_1e6": [
+        8.6606819305999,
+        11.984458696104126
+      ],
+      "loss_increases": 78,
+      "holds": 0
+    },
+    "Original": {
+      "gain_times_1e6": 12.253243789242807,
+      "ci95_times_1e6": [
+        10.650740183909098,
+        13.893097867722101
+      ],
+      "loss_increases": 1,
+      "holds": 75
+    }
+  },
+  "validation": {
+    "additional_gain_1e6": 4.530856268014406,
+    "interval_1e6": [
+      4.128933269048151,
+      4.944649761059207
+    ],
+    "fraction_from_nominal_pulse": 0.7847601197870273,
+    "mean_extra_nominal_evaluations": 13.0,
+    "channel_restoration_1e6": {
+      "selected": 1.0542485809088178,
+      "provisional": 2.0071082118997743
+    },
+    "absolute_Choi_remainder_at_0.00638": 1.3882194383125085e-06,
+    "counts_per_radius": 10,
+    "benchmark_mean_loss_before": 0.0066391832987121365,
+    "benchmark_mean_loss_after": 0.006621521162584455,
+    "scenarios_led_by_our_method": 32
   }
 }

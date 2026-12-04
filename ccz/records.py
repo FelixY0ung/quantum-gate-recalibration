@@ -1,4 +1,4 @@
-"""Stream the four reported methods for each primary CCZ task in seed-paired order."""
+"""Stream the shared benchmark observations, provisional decisions, and external protocols."""
 import gzip
 import json
 from pathlib import Path
@@ -17,3 +17,9 @@ def canonical_groups():
             if (group['seed'], group['scene']) != (job[1], ('natural', 'mixed_boundary')[job[2]]):
                 raise ValueError(f'Inconsistent seed or scene for {job}')
             yield group
+
+
+
+def benchmark_decisions():
+    with gzip.open(DATA / 'benchmark_decisions.jsonl.gz', 'rt', encoding='utf8') as stream:
+        return {(row['seed'], row['boundary']): row for row in map(json.loads, stream)}

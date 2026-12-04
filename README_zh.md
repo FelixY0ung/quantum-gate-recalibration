@@ -11,8 +11,8 @@ python -B extension/analyse.py --out ../results/extension
 ```
 
 - [图 1–3、图 5 和表 I](studies/README.md) 涵盖诊断盲方向、测量选择、内部对照及单比特有限计数结果。
-- [图 4(a–c) 和表 II–III](ccz/README.md) 比较本文方法、ORBIT、SVD 和 GSC 在同一组 400 项任务上的表现。四种方法的平均目标损失降幅依次为 12.253、−0.668、−0.902 和 10.300（单位为 `10^-6`）。本文方法使用两种补充测量设置，三种适配方案各用四种。本文方法的补充采样次数并列最少。每个物理种子的两种边界场景在配对检验中一起重采样。
-- [图 4(d,e) 和稳健性检查](extension/README.md) 给出漂移幅值图、耗散变化和固定候选的四档容差复算。
+- [图 4 和表 II–III](ccz/README.md) 比较本文方法、ORBIT、SVD 和 GSC。400 项基准任务的平均目标损失降幅依次为 17.662、−0.668、−0.902 和 10.300，单位均为 10⁻⁶。表 II(A) 单列相同测量记录下的预备更新消融结果 12.253。另有 40 个物理种子，每个种子配两种边界，覆盖 32 个验证场景。
+- [固定投影候选检查](extension/README.md) 提供一阶 Choi 预测的相对误差和通道容差复算。可运行 `python -B ccz/fresh.py` 从波形和种子重建基准任务，或运行 `python -B ccz/scan.py --cell 10 --scene mixed_boundary` 重建失配场景。
 - [图 6](hardware/README.md) 提供器件幅值选择与独立验证的分析程序和输入格式。复算真机数据需要另行取得汇总输入。
 - [命题 1–3](lean/README.md) 给出 Lean 声明、适用条件及编译步骤。
 
