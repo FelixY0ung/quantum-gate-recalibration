@@ -293,7 +293,7 @@ def plots(out, witness, spectrum, curves, paired, reference, finite_results, thr
     modes = np.arange(1, len(spectrum) + 1)
     ax.semilogy(modes, spectrum, color="tab:blue")
     ax.set(xlabel="Blind-mode index", ylabel=r"Singular value of $\sqrt{D/2}\,BN$",
-           title="(a) CCZ blind-response spectrum", xlim=(1, len(spectrum)),
+           title="(a) Spectrum of unresolved gate responses", xlim=(1, len(spectrum)),
            xticks=(1, 64, 128, 192, len(spectrum)))
     cx = ax.twinx()
     cx.plot(modes, np.cumsum(spectrum**2) / np.sum(spectrum**2), "k--")
