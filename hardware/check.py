@@ -1,13 +1,29 @@
-"""Recalculate Fig. 6 CZ selection and validation from an authorized aggregate CSV."""
+"""Recalculate native CZ selection and validation from an authorized CSV."""
 import argparse
 from csv import DictReader
 from pathlib import Path
 
+if __package__:
+    from .submissions import report, wilson
+else:
+    from submissions import report, wilson
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("table", type=Path, help="Path to an authorized aggregate CSV; see README.md")
+    parser.add_argument("table", type=Path, help="Authorized aggregate or submission-level CSV; see hardware/README.md")
+    parser.add_argument("--submissions", choices=("g24", "g24-adjacent", "g25", "g55"),
+                        help="Use submission-level input for the specified manuscript analysis.")
+    parser.add_argument("--dataset", help="Run identifier to select in a multi-run submissions CSV.")
     args = parser.parse_args()
+    if args.submissions:
+        try:
+            report(args.table, args.submissions, args.dataset)
+        except (ValueError, OSError) as error:
+            parser.exit(1, f"{error}\n")
+        return
+    if args.dataset:
+        parser.error("--dataset requires --submissions.")
     with args.table.open(encoding="utf-8", newline="") as stream:
         rows = list(DictReader(stream))
     scans = [row for row in rows if row["stage"] == "scan_candidate"]
@@ -24,6 +40,9 @@ def main():
         n = int(row["total_shots"])
         k = int(row["raw_successes"])
         assert n == int(row["submissions"]) * int(row["requested_per_submission"]) and 0 <= k <= n
+        if row["stage"] in {"scan_candidate", "scan_reference"}:
+            low, high = wilson(k, n)
+            print(f"Scan scale {float(row['scale']):.2f}: raw {k}/{n}, 95% Wilson interval [{low:.3f}, {high:.3f}].")
         if row["stage"] == "validation":
             key = (int(row["branch"]), float(row["scale"]))
             assert key not in validation

@@ -1,0 +1,32 @@
+{
+  "revision": "R46",
+  "reference": "papers/PRA/versions/PRA-A_V05R46_ccz_cross_scenario_validation_20261204",
+  "tolerances": [
+    0.0,
+    1e-07,
+    1e-06,
+    1e-05
+  ],
+  "reference_tolerance": 1e-06,
+  "seed_first": 64101,
+  "seed_last": 64300,
+  "boundaries": [
+    "natural",
+    "mixed_boundary"
+  ],
+  "r": 0.03,
+  "physical_model": "nominal rates and matched control transfer",
+  "controller": "R46 full rule. For each tolerance apply it to the projected and fallback channel screens and to both the search constraint and final screen of the channel-constrained candidate. Hold when both paths reject. No tuning of starts, bound margins or target threshold.",
+  "observations": "Use identical archived phase counts and the two supplemental histograms for all four tolerances, same priors, posterior, seeds, controls and cost. No simulated draws or new device shots.",
+  "endpoints": "Net gain is full-channel ideal-target loss before minus after the selected decision; hold scores exactly zero. Count every strict loss increase, and independently count increases above 1e-5.",
+  "estimands": [
+    "deployment rate",
+    "mean signed gain over all 400 tasks",
+    "harmful deployment count over all 400"
+  ],
+  "secondary": "Mean paired net-gain difference from the R46 default, own gain and paired differences with pointwise percentile 95% intervals. Average the two offsets within each of 200 seeds and resample those seeds together across thresholds.",
+  "bootstrap_draws": 100000,
+  "bootstrap_seed": 7624999,
+  "checks": "Compare all default stages, corrections and signed gains to the R46 archive. Recheck smallest or negative gains and representative endpoints of each tolerance with independent segmentwise GKSL propagation.",
+  "reference_manifest_sha256": "1c1a57e5643927c2fe25ddeed72b5fb558cc16250360ded4edbadef176601a10"
+}

@@ -10,6 +10,12 @@ python -B ccz/scan.py --cell 10 --seed 7624101 --scene mixed_boundary
 
 The replay rebuilds Fig. 4, Tables II–III and the fixed-projection screen check. It reconstructs the diagnostic and supplemental observations for the 400-task benchmark from the stored counts, verifies per-method resource ledgers, and checks candidate construction against the archived prospective target-loss bounds. The two simulation drivers independently propagate the 3,960 waveform segments, generate new counts from the specified streams and evaluate the final pulses. Use `--all` with either driver to run its complete cohort. To rebuild just the statistics and figure, use `python -B ccz/results.py --out ../results/ccz`.
 
+## Reference solver environment
+
+For the strict reconstruction of all 400 optimizer decisions, use the reference Windows x86-64 Anaconda environment with CPython 3.14.6, MKL 2025.0.0, NumPy 2.4.6 and SciPy 1.18.0. The archived Windows builds are `numpy=2.4.6=py314h650627e_0`, `numpy-base=2.4.6=py314h5fb32f3_0`, `scipy=1.18.0=py314h176032c_0` and `blas=1.0=mkl`. This environment reproduces all 58,400 benchmark histograms and the candidate and deployment checks in `replay.py`.
+
+With CPython 3.14.7 and the PyPI wheels at the same package versions, one reconstructed candidate coefficient differed from the archive by `2.81e-8`, exceeding the replay tolerance of `2e-8`. The signed-record analysis (`results.py`) reproduces the benchmark means and paired intervals with either environment.
+
 ## Measurement and correction
 
 All four protocols use the same pulse family and physical correction bound. Our method uses the joint posterior to construct a provisional correction. It takes the projected mean if both screens pass and otherwise tries a target-loss correction or retains the pulse. It also minimizes the quadratic target-loss objective subject to the channel-risk constraints. This additional candidate replaces the provisional decision when it passes both prospective screens and lowers the target-loss upper bound by more than `1e-12`. The search reuses the two supplemental histograms. The true drift is used to generate observations and score the deployed pulse.
