@@ -1,7 +1,7 @@
-# Projected-candidate and first-order Choi checks
+# First-order Choi prediction under random drift
 
-Run `python -B extension/analyse.py --out ../results/extension` to reproduce the fixed-projection mechanism checks. The main four-method benchmark and the 32-condition scan in Fig. 4 and Table II use the complete CCZ decision rule. [CCZ reproduction guide](../ccz/README.md)
+Section VI C reports the accuracy of the first-order prediction of the channel change. Run `python -B extension/analyse.py --out ../results/extension` from the repository root. For each seed the script divides the Frobenius norm of the prediction residual by the norm of the simulated channel change. It then averages these ratios at each radius and writes the dimensionless means to `scan_cells.csv`.
 
-The 12-seed amplitude and direction study measures the error of the first-order Choi prediction relative to the full-channel change in Frobenius norm. The random-direction mean rises from 0.083% at norm 0.01 to 0.831% at 0.10. The archive also retains the two individual dissipation perturbations from this study. Its plots and `scan_cells.csv` describe the projected-candidate check.
+The data contain all 12 seeds (9812401–9812412) at each of four drift norms, 0.01, 0.03, 0.06 and 0.10, with the nominal damping and dephasing rates. Each row retains the original channel norms, projected-candidate loss and deployment decision. The mean relative error rises from 0.083% at 0.01 to 0.831% at 0.10.
 
-`tolerance_replay.csv` uses the first projected candidate on the 400 benchmark tasks. Keeping the target-loss screen fixed, channel tolerances of 0, 10⁻⁷, 10⁻⁶ and 10⁻⁵ admit 260, 261, 263 and 263 projections. The [Fig. 3 script](../tolerance/plot_figure3.py) verifies the archived outcomes at the four tolerances for the complete candidate-selection and deployment rule. The separate `ccz/replay.py` command reconstructs the 3% and 10% control-transfer checks for the projected candidate on the same 400 task identities.
+The [CCZ comparison](../ccz/README.md) provides the complete decision rule, four-method drift and model-perturbation comparisons, and the projected-candidate control-transfer checks. The [Fig. 3 script](../tolerance/plot_figure3.py) reproduces the complete rule at four channel tolerances.
