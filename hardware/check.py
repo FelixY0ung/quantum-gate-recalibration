@@ -12,7 +12,7 @@ else:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("table", type=Path, help="Authorized aggregate or submission-level CSV; see hardware/README.md")
-    parser.add_argument("--submissions", choices=("g24", "g24-adjacent", "g25", "g55"),
+    parser.add_argument("--submissions", choices=("g24", "g24-high-count", "g24-adjacent", "g25", "g55"),
                         help="Use submission-level input for the specified manuscript analysis.")
     parser.add_argument("--dataset", help="Run identifier to select in a multi-run submissions CSV.")
     args = parser.parse_args()

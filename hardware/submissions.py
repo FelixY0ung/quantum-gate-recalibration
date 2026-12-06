@@ -102,26 +102,63 @@ def split_candidates(groups, analysis):
     return full
 
 
-def adjacent(groups):
+def difference_pp(after, before):
+    k1, n1 = after
+    k0, n0 = before
+    gain = 100 * (Decimal(k1) / n1 - Decimal(k0) / n0)
+    return gain.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def compare_scales(groups, selected, neighbor):
     counts = []
-    for scale in (1.0, 0.96):
+    for scale in (selected, neighbor):
         batch = groups.get(("candidate", 1, (scale, 0.0)), [])
         check_batch(batch, 4, 400)
         counts.append(raw_counts(batch))
     (k1, n1), (k0, n0) = counts
-    p1, p0 = k1/n1, k0/n0
+    p1, p0 = k1 / n1, k0 / n0
     l1, u1 = wilson(k1, n1)
     l0, u0 = wilson(k0, n0)
-    difference = p1-p0
-    low = difference - hypot(p1-l1, u0-p0)
-    high = difference + hypot(u1-p1, p0-l0)
-    print(f"Branch 1, scale 1.00 vs 0.96: {k1}/{n1} vs {k0}/{n0}.")
-    print(f"Raw difference {100*difference:.2f} pp; 95% Newcombe interval [{100*low:.2f}, {100*high:.2f}] pp.")
+    difference = p1 - p0
+    low = difference - hypot(p1 - l1, u0 - p0)
+    high = difference + hypot(u1 - p1, p0 - l0)
+    print(f"Branch 1, scale {selected:.2f} vs {neighbor:.2f}: {k1}/{n1} vs {k0}/{n0}.")
+    print(f"Raw difference {difference_pp(*counts)} pp; 95% Newcombe interval [{100*low:.2f}, {100*high:.2f}] pp.")
+
+
+def high_count_scan(groups):
+    scales = (0.92, 0.96, 1.00, 1.04)
+    expected = [("diagnose_drift", 1, (0.84, 0.0))]
+    expected.extend(("candidate", 1, (scale, 0.0)) for scale in scales)
+    scan = {key: rows for key, rows in groups.items() if key[0] in {"diagnose_drift", "candidate"}}
+    if set(scan) != set(expected):
+        raise ValueError("Expected the G24 baseline and four branch-1 candidate scales at zero phase.")
+    candidates = {}
+    for key in expected:
+        stage, _, pair = key
+        batch = scan[key]
+        check_batch(batch, 4, 400)
+        k, n = raw_counts(batch)
+        low, high = wilson(k, n)
+        platform_mean = mean(row.probability for row in batch)
+        print(f"Scan scale {pair[0]:.2f}: raw {k}/{n} ({100*k/n:.2f}%), "
+              f"95% Wilson interval [{100*low:.2f}, {100*high:.2f}]%; platform mean {platform_mean:.4f}.")
+        if stage == "candidate":
+            candidates[pair] = batch
+    chosen = select(candidates)
+    print(f"Selected scale {chosen[0]:.2f} by mean platform probability on branch 1.")
+    index = scales.index(chosen[0])
+    for neighbor_index in (index - 1, index + 1):
+        if 0 <= neighbor_index < len(scales):
+            compare_scales(groups, chosen[0], scales[neighbor_index])
+    return chosen
 
 
 def validate(groups, analysis, chosen):
-    repeats, shots, baseline = {"g24": (3, 150, 0.84), "g25": (10, 600, 0.88),
-                                "g55": (8, 500, 0.84)}[analysis]
+    repeats, shots, baseline = {
+        "g24": (3, 150, 0.84), "g24-high-count": (10, 600, 0.84),
+        "g25": (10, 600, 0.88), "g55": (8, 500, 0.84),
+    }[analysis]
     arms = {key: batch for key, batch in groups.items() if key[0].startswith("validate_")}
     expected = {(stage, branch, pair) for branch in (0, 1) for stage, pair in
                 (("validate_drift", (baseline, 0.0)), ("validate_repair", chosen))}
@@ -137,16 +174,24 @@ def validate(groups, analysis, chosen):
     for branch in (0, 1):
         before = raw_counts(arms["validate_drift", branch, (baseline, 0.0)])
         after = raw_counts(arms["validate_repair", branch, chosen])
-        gain = 100*(Decimal(after[0])/after[1] - Decimal(before[0])/before[1])
-        pp = gain.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        pp = difference_pp(after, before)
         print(f"Branch {branch}: {before[0]}/{before[1]} -> {after[0]}/{after[1]}; raw gain {pp} pp.")
+        if analysis == "g24-high-count":
+            corrected_mean = mean(row.probability for row in arms["validate_repair", branch, chosen])
+            print(f"Branch {branch}: raw frequency {100*before[0]/before[1]:.2f}% -> "
+                  f"{100*after[0]/after[1]:.2f}%; corrected platform mean {corrected_mean:.4f}.")
 
 
 def report(path, analysis, dataset):
     groups = read_groups(path, dataset)
     if analysis == "g24-adjacent":
-        adjacent(groups)
+        compare_scales(groups, 1.00, 0.96)
         return
-    # The G25 comparison starts with the fixed amplitude used for validation.
-    chosen = (1.0, 0.0) if analysis == "g25" else split_candidates(groups, analysis)
+    if analysis == "g24-high-count":
+        chosen = high_count_scan(groups)
+    elif analysis == "g25":
+        # The G25 comparison starts with the fixed amplitude used for validation.
+        chosen = (1.0, 0.0)
+    else:
+        chosen = split_candidates(groups, analysis)
     validate(groups, analysis, chosen)
